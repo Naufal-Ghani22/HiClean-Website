@@ -60,3 +60,53 @@ export function FormMitra({ awalSegmen = 'kawasan' }: { awalSegmen?: Segmen }) {
       <div>
         <h2 className="text-[26px]">Jadwalkan Demo &amp; Kemitraan</h2>
         <p className="mt-1 text-[15px] text-abu">Isi detail singkat instansi Anda. Kami siapkan sesi demo khusus sesuai skala wilayah.</p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="grid gap-1.5 text-[14px] font-bold">
+          Nama lengkap
+          <input required value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Contoh: Budi Santoso" className={ISIAN} />
+        </label>
+        <label className="grid gap-1.5 text-[14px] font-bold">
+          Instansi / Kawasan / DLH
+          <input required value={instansi} onChange={(e) => setInstansi(e.target.value)} placeholder="Contoh: Pengelola Rungkut Asri" className={ISIAN} />
+        </label>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="grid gap-1.5 text-[14px] font-bold">
+          Segmen kemitraan
+          <select value={segmen} onChange={(e) => setSegmen(e.target.value as Segmen)} className={ISIAN}>
+            <option value="kawasan">Pengelola Kawasan / Properti (B2B)</option>
+            <option value="pemda">Pemerintah Daerah / DLH / Kelurahan (B2G)</option>
+            <option value="offtaker">Mitra Offtaker / Industri Daur Ulang</option>
+          </select>
+        </label>
+        <label className="grid gap-1.5 text-[14px] font-bold">
+          Email kerja
+          <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@instansi.id" className={ISIAN} />
+        </label>
+      </div>
+
+      <label className="grid gap-1.5 text-[14px] font-bold">
+        Nomor WhatsApp (opsional)
+        <input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="0812-xxxx-xxxx" className={ISIAN} />
+      </label>
+
+      <label className="grid gap-1.5 text-[14px] font-bold">
+        Kebutuhan atau jumlah unit/RT perkiraan
+        <textarea
+          rows={3}
+          value={catatan}
+          onChange={(e) => setCatatan(e.target.value)}
+          placeholder="Ceritakan singkat wilayah atau target pengelolaan sampah yang ingin dicapai..."
+          className={`${ISIAN} py-3`}
+        />
+      </label>
+
+      <button type="submit" className={tombol('utama', 'besar', 'w-full')}>
+        <PaperPlaneTilt weight="fill" size={20} /> Kirim Permintaan Demo
+      </button>
+    </form>
+  );
+}
