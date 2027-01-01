@@ -79,3 +79,34 @@
   @starting-style { dialog.lembar[open] { transform: translateY(100%); } }
   dialog.lembar::backdrop { background: rgb(10 30 22 / 0); transition: background 0.3s, overlay 0.38s allow-discrete, display 0.38s allow-discrete; }
   dialog.lembar[open]::backdrop { background: rgb(10 30 22 / 0.55); }
+  @starting-style { dialog.lembar[open]::backdrop { background: rgb(10 30 22 / 0); } }
+  @media (width >= 640px) {
+    dialog.lembar { margin: auto; border-radius: 28px; transform: translateY(24px) scale(0.98); opacity: 0; transition: transform 0.28s var(--ease-rem), opacity 0.2s, overlay 0.28s allow-discrete, display 0.28s allow-discrete; }
+    dialog.lembar[open] { opacity: 1; transform: none; }
+    @starting-style { dialog.lembar[open] { opacity: 0; transform: translateY(24px) scale(0.98); } }
+  }
+
+  /* Tepi sobekan nota. */
+  .sobek {
+    --g: 9px;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(var(--g) * 2) 51% repeat-x,
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(var(--g) * 2) 51% repeat-x;
+  }
+}
+
+@keyframes timbul { from { opacity: 0; transform: translateY(10px); } }
+@keyframes cetak { from { clip-path: inset(0 0 100% 0); transform: translateY(-12px); } to { clip-path: inset(0 0 0 0); } }
+@utility animasi-timbul { animation: timbul 0.4s var(--ease-rem) backwards; }
+@utility animasi-cetak { animation: cetak 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) backwards; }
+
+::view-transition-group(*) { animation-duration: 0.32s; animation-timing-function: var(--ease-rem); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  body { background: #fff; }
+  .tanpa-cetak { display: none !important; }
+}
