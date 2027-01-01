@@ -46,3 +46,54 @@ export default function HalamanKeunggulan() {
       <BilahAtas />
       <main className="bg-white">
         {/* Hero gelap penuh warna hijau hutan (berbeda dari halaman lain) */}
+        <section className="relative overflow-hidden bg-hutan px-5 pt-20 pb-20 text-white sm:px-8 lg:pt-24 lg:pb-24">
+          <img src="/gambar/kantor-ecova.jpg" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full object-cover opacity-[0.12] [mask-image:linear-gradient(to_bottom,transparent,black_20%,black_85%,transparent)]" />
+          <div className="relative mx-auto max-w-[1200px]">
+            <div className="max-w-[780px]">
+              <h1 className="text-[clamp(38px,5vw,62px)] leading-[1.03]">
+                Bukan sekadar jemput barang, tapi sistem yang bisa dipercaya.
+              </h1>
+              <p className="mt-5 max-w-[54ch] text-[18px] leading-relaxed text-white/85">
+                Banyak program daur ulang berhenti di tengah jalan karena tidak ada catatan yang rapi dan tidak ada kepastian jadwal. ECOVA menjaga kepercayaan itu lewat aturan sistem yang adil bagi semua pihak.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link
+                  href="/daftar"
+                  className="inline-flex min-h-[46px] items-center rounded-full bg-white px-6 text-[14px] font-bold text-hutan transition-colors hover:bg-pucuk hover:text-tinta"
+                >
+                  Daftar Akun
+                </Link>
+                <Link
+                  href="/paket"
+                  className="inline-flex min-h-[46px] items-center rounded-full border border-white/25 px-6 text-[14px] font-bold text-white transition-colors hover:bg-white/10"
+                >
+                  Lihat Skema Layanan
+                </Link>
+              </div>
+            </div>
+
+            <div className="relative mt-12 aspect-[16/9] w-full overflow-hidden rounded-[24px] lg:aspect-[21/9]">
+              <Image
+                src={pusatKendali}
+                alt="Ruang operasional modern berarsitektur kayu dan beton dengan pencahayaan alami"
+                fill
+                sizes="(min-width: 1024px) 1200px, 100vw"
+                className="object-cover"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="relative overflow-hidden bg-[#f4f6fa] px-5 py-20 sm:px-8 lg:py-24">
+          <img src="/gambar/pusat-kendali.jpg" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full object-cover opacity-[0.06] [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]" />
+          <div className="relative mx-auto max-w-[1200px]">
+            <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+              <h2 className="text-[clamp(30px,3.8vw,46px)]">
+                <span className="text-abu/45">Kenapa banyak wilayah</span> memilih ECOVA.
+              </h2>
+              <p className="text-[16px] leading-relaxed text-abu">
+                Setiap fitur dibuat untuk menjawab masalah nyata yang paling sering terjadi di lapangan.
+              </p>
+            </div>
+
+            <div className="mt-12 grid gap-6 md:grid-cols-2">
