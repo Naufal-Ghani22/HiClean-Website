@@ -27,3 +27,26 @@ export default function Masuk() {
             <p className="text-[13px] font-semibold tracking-wide text-pucuk">PT Ecova Lingkungan Nusantara</p>
             <p className="mt-2 max-w-[34ch] text-[22px] leading-snug font-semibold text-white">
               Pengelolaan material terpilah yang terstruktur untuk warga, mitra, dan pengelola wilayah.
+            </p>
+          </div>
+        </div>
+      }
+    >
+      <FormMasuk />
+      <div className="mt-8 grid gap-2.5 border-t border-garis pt-6 text-[15px] text-abu">
+        <p>
+          Belum punya akun?{' '}
+          <Link href="/daftar" className="font-semibold text-hutan transition-colors hover:text-rimba">
+            Daftar akun warga
+          </Link>
+        </p>
+        <p>
+          Pengelola wilayah atau kawasan?{' '}
+          <Link href="/daftar/rt" className="font-semibold text-hutan transition-colors hover:text-rimba">
+            Daftarkan wilayah
+          </Link>
+        </p>
+      </div>
+    </PanelPublik>
+  );
+}
