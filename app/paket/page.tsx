@@ -75,3 +75,85 @@ const PERBANDINGAN = [
   { fitur: 'Integrasi data lintas kelurahan / DLH', wilayah: false, kawasan: false, pemda: true },
   { fitur: 'Pendampingan implementasi lapangan penuh', wilayah: false, kawasan: false, pemda: true },
 ];
+
+const JAMINAN_PAKET = [
+  {
+    judul: 'Adopsi warga tetap tanpa hambatan',
+    isi: 'Penghuni rumah tangga tidak dikenakan biaya akun agar tingkat partisipasi pemilahan di wilayah Anda tetap tinggi sejak minggu pertama.',
+  },
+  {
+    judul: 'Uji coba 14 hari tanpa risiko',
+    isi: 'Pengelola wilayah dan kawasan dapat menguji seluruh fitur operasional di lapangan selama 14 hari sebelum memutuskan berlangganan.',
+  },
+  {
+    judul: 'Data selalu menjadi milik pengelola',
+    isi: 'Seluruh riwayat kunjungan dan berat material bisa diunduh kapan saja dalam bentuk tabel Excel tanpa terkunci di dalam sistem.',
+  },
+];
+
+export default function HalamanPaket() {
+  return (
+    <>
+      <BilahAtas />
+      <main className="bg-white">
+        <section className="relative overflow-hidden px-5 pt-20 pb-16 sm:px-8 lg:pt-24 lg:pb-20">
+          <img src="/gambar/lingkungan.jpg" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full object-cover opacity-[0.06] [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]" />
+          <div className="relative mx-auto max-w-[1200px]">
+            <div className="grid gap-6 border-b border-garis pb-12 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+              <h1 className="text-[clamp(36px,5vw,60px)] leading-[1.03]">
+                Skema langganan <span className="text-abu/45">untuk setiap skala.</span>
+              </h1>
+              <p className="max-w-[48ch] text-[17px] leading-relaxed text-abu">
+                Penghuni rumah tangga mengakses ECOVA tanpa biaya. Fitur pengaturan jadwal, pemantauan petugas, dan pelaporan tersedia melalui paket berlangganan yang transparan.
+              </p>
+            </div>
+
+            <div className="mt-12 grid gap-6 lg:grid-cols-3">
+              {TIER.map((t) => (
+                <article
+                  key={t.judul}
+                  className={`flex flex-col justify-between rounded-[22px] border p-7 sm:p-8 ${
+                    t.utama
+                      ? 'border-hutan bg-hutan text-white shadow-[0_24px_60px_-24px_rgba(15,92,66,0.35)]'
+                      : 'border-garis bg-[#f4f6fa] text-tinta'
+                  }`}
+                >
+                  <div>
+                    <p className={`text-[12px] font-bold tracking-wider uppercase ${t.utama ? 'text-pucuk' : 'text-hutan'}`}>
+                      {t.segmen}
+                    </p>
+                    <h2 className="mt-2 font-sans text-[26px] font-semibold tracking-tight">{t.judul}</h2>
+                    <p className="angka mt-5 text-[38px] leading-none">{t.harga}</p>
+                    <p className={`mt-1.5 text-[13px] ${t.utama ? 'text-white/75' : 'text-abu'}`}>{t.satuan}</p>
+                    <p className={`mt-4 text-[14px] leading-relaxed ${t.utama ? 'text-white/85' : 'text-abu'}`}>
+                      {t.keterangan}
+                    </p>
+
+                    <ul className={`mt-6 grid gap-3 border-t pt-6 text-[14px] ${t.utama ? 'border-white/15' : 'border-garis'}`}>
+                      {t.fitur.map((f) => (
+                        <li key={f} className="flex items-start gap-2.5">
+                          <Check weight="bold" size={16} className={`mt-0.5 shrink-0 ${t.utama ? 'text-pucuk' : 'text-daun'}`} />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <Link
+                    href={t.href}
+                    className={`mt-8 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-5 text-[14px] font-bold transition-colors ${
+                      t.utama ? 'bg-white text-hutan hover:bg-pucuk hover:text-tinta' : 'bg-hutan text-white hover:bg-rimba'
+                    }`}
+                  >
+                    <span>{t.cta}</span>
+                    <ArrowUpRight weight="bold" size={15} />
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="judul-banding" className="relative overflow-hidden bg-[#f4f6fa] px-5 py-20 sm:px-8 lg:py-24">
+          <img src="/gambar/rumah-warga.jpg" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full object-cover opacity-[0.06] [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]" />
+          <div className="relative mx-auto max-w-[1200px]">
