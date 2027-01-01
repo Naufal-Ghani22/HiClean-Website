@@ -217,3 +217,88 @@ export default async function Jadwal() {
                           const st = statusBadge(k, p);
                           return (
                             <AturGang
+                              key={k.id}
+                              g={bahan.get(k.gang_id)!}
+                              className="flex w-full items-center justify-between gap-4 rounded-[12px] border border-garis bg-[#fafcfd] px-4 py-3 text-left transition-colors hover:border-hutan/40 hover:bg-white"
+                            >
+                              <div className="min-w-0">
+                                <p className="truncate text-[14px] font-semibold text-tinta">{k.gang}</p>
+                                <p className="mt-0.5 truncate text-[12px] text-abu">
+                                  {jamIndo(k.jam)} · Petugas: {k.pengepul}
+                                </p>
+                              </div>
+                              <span className={`shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold ${st.kelas}`}>
+                                {st.teks}
+                              </span>
+                            </AturGang>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-[13px] text-abu">Tidak ada jadwal penjemputan hari ini.</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="px-6 py-10 text-center text-[14px] text-abu">Belum ada jadwal penjemputan pada minggu ini.</div>
+          )}
+        </section>
+
+        {/* Right: Territory Directory & Participation Bars */}
+        <section className={`${KARTU_KORPORAT} overflow-hidden`}>
+          <div className="flex items-center justify-between border-b border-garis px-6 py-4">
+            <div>
+              <h2 className="font-sans text-[16px] font-semibold text-tinta">Direktori Wilayah</h2>
+              <p className="text-[12px] text-abu">Tingkat partisipasi rumah tangga per wilayah</p>
+            </div>
+            <span className="rounded-full bg-[#f4f6fa] px-2.5 py-1 text-[12px] font-semibold text-tinta">
+              {gang.length} area
+            </span>
+          </div>
+
+          {gang.length > 0 ? (
+            <ul className="divide-y divide-garis">
+              {gang.map((g) => {
+                const persen = g.jumlah_rumah > 0 ? Math.min(100, Math.round((g.warga / g.jumlah_rumah) * 100)) : 0;
+                return (
+                  <li key={g.id} className="px-6 py-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-[14px] font-semibold text-tinta">{g.nama}</p>
+                        <p className="mt-0.5 text-[12px] text-abu">
+                          {g.hari ? `Setiap ${NAMA_HARI[g.hari]} · ${jamIndo(g.jam!)}` : 'Jadwal belum diatur'}
+                          {g.pengepul ? ` · ${g.pengepul}` : ''}
+                        </p>
+                      </div>
+                      <AturGang
+                        g={bahan.get(g.id)!}
+                        className="shrink-0 rounded-[8px] border border-garis bg-white px-3 py-1.5 text-[12px] font-semibold text-tinta transition-colors hover:bg-[#f4f6fa]"
+                      >
+                        Kelola
+                      </AturGang>
+                    </div>
+                    <div className="mt-3">
+                      <div className="mb-1 flex items-center justify-between text-[12px]">
+                        <span className="text-abu">
+                          {g.warga} dari {g.jumlah_rumah} rumah
+                        </span>
+                        <span className="font-semibold text-tinta">{persen}%</span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#eef2f6]">
+                        <div className="h-full rounded-full bg-hutan transition-all" style={{ width: `${persen}%` }} />
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="px-6 py-10 text-center text-[14px] text-abu">Belum ada wilayah terdaftar.</div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
