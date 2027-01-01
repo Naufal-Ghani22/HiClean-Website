@@ -4,6 +4,9 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
+/** Nama huruf plang dibuat oleh next/font, jadi dibaca dari variabel CSS. */
+export const hurufRambu = () => getComputedStyle(document.documentElement).getPropertyValue('--huruf-rambu').trim() || 'sans-serif';
+
 /** Maket dari kertas putih. Warna hanya dipakai untuk hal yang berarti: atap yang menandai, kantong, dan pickup. */
 export const W = {
   kertas: '#f6faf7', kertasTeduh: '#dde8e1', kusen: '#b7cabf', pintu: '#8eaa9b', alas: '#e6efe9', sisiAlas: '#b5c9be', jalan: '#c3d2c9', marka: '#f6faf7',
@@ -119,7 +122,7 @@ export function plang(tulisan: string, lebar: number, tinggi: number): Mesh {
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   let u = k.height * 0.56;
-  do { c.font = `800 ${u}px "Overpass Variable", sans-serif`; u -= 4; } while (c.measureText(tulisan).width > k.width - 130);
+  do { c.font = `800 ${u}px ${hurufRambu()}, sans-serif`; u -= 4; } while (c.measureText(tulisan).width > k.width - 130);
   c.fillText(tulisan, k.width / 2, k.height / 2 + u * 0.07);
   const t = new CanvasTexture(k);
   t.colorSpace = SRGBColorSpace;

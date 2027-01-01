@@ -50,7 +50,10 @@ export function Cerita() {
     let batal = false;
     let bersih = () => {};
     (async () => {
-      const [{ Adegan: Kelas }] = await Promise.all([import('../maket/adegan'), document.fonts.load('800 64px "Overpass Variable"').catch(() => null)]);
+      // Judul dan tombol tampil dulu. Maketnya menyusul begitu peramban senggang.
+      await new Promise<void>((ya) => ('requestIdleCallback' in window ? requestIdleCallback(() => ya(), { timeout: 1200 }) : setTimeout(ya, 200)));
+      const { Adegan: Kelas, hurufRambu } = await import('../maket/adegan');
+      await document.fonts.load(`800 64px ${hurufRambu()}`).catch(() => null);
       if (batal) return;
       let a: Adegan;
       try { a = new Kelas(k, matchMedia('(prefers-reduced-motion: reduce)').matches); } catch { setKeadaan('datar'); return; }

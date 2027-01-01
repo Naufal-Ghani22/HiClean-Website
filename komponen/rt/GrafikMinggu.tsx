@@ -32,7 +32,7 @@ export function GrafikMinggu({ minggu }: { minggu: MingguRekap[] }) {
                 <button type="button" onMouseEnter={() => setPilih(i)} onFocus={() => setPilih(i)} onClick={() => setPilih(i)} className="group flex h-full w-full flex-col items-center justify-end rounded-[8px]">
                   <span className="sr-only">Minggu {tanggalPendek(x.senin)}, {angka(x.berat)} kg</span>
                   {absen(x) > 0 && <span aria-hidden="true" className="mb-1.5 grid size-5.5 place-items-center rounded-full bg-bata text-white"><X weight="bold" size={12} /></span>}
-                  <b aria-hidden="true" className={`angka mb-1 text-[16px] sm:text-[18px] ${ini ? '' : 'text-abu max-sm:invisible'}`}>{angka(Math.round(x.berat))}</b>
+                  <b aria-hidden="true" className={`angka mb-1 text-[16px] sm:text-[18px] ${ini ? '' : 'text-abu max-sm:invisible'}`}>{angka(x.berat)}</b>
                   <span className={`block w-full max-w-[64px] rounded-t-[5px] transition-colors ${ini ? 'bg-hutan' : 'bg-[#8fcfaa] group-hover:bg-daun'}`} style={{ height: Math.max((x.berat / atas) * TINGGI, 3) }} />
                   <span aria-hidden="true" className={`mt-2 block h-9 text-[12px] leading-tight sm:text-[14px] ${ini ? 'font-bold' : 'text-abu'}`}>{tanggalPendek(x.senin)}</span>
                 </button>

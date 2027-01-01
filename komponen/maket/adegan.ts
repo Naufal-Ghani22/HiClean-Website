@@ -4,6 +4,8 @@ import {
 } from 'three';
 import { bentukKantong, gang, pickup, timbangan, W } from './bangunan';
 
+export { hurufRambu } from './bangunan';
+
 const { lerp, smoothstep, clamp } = MathUtils;
 const JARAK = 3.7;
 export const NOMOR = [1, 3, 5, 7, 9, 11, 13];

@@ -14,7 +14,7 @@ const RUPA: Record<Hadir, { lencana: string; kotak: string; ikon: React.ReactNod
 
 export const sebutHadir = (k: Pick<Kunjungan, 'tiba_pada' | 'diganti' | 'pengepul'>): string => {
   const h = bacaHadir(k);
-  return h === 'datang' ? 'Datang' : h === 'diganti' ? `Diganti ${k.pengepul}` : 'Tidak datang';
+  return h === 'datang' ? 'Datang' : h === 'diganti' ? 'Diganti' : 'Tidak datang';
 };
 
 export function LencanaHadir({ k }: { k: Kunjungan }) {
