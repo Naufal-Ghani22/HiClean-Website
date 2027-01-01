@@ -46,3 +46,21 @@ Seluruh antarmuka dashboard untuk 3 peran dirombak ke gaya korporat modern denga
   - Menu dikelompokkan per kategori (`Utama`, `Operasional`, `Kepatuhan`, `Pengaturan`).
   - Tombol **Kembali ke Beranda** diletakkan di bagian paling bawah sidebar (di bawah kartu profil pengguna), tidak tercampur di grup menu fitur.
 - **Dashboard Pengelola Wilayah (`app/(aplikasi)/rt/page.tsx`)**:
+  - 4 KPI (`Wilayah Terdaftar`, `Partisipasi Rumah`, `Antrean Penjemputan`, `Volume Terkelola`), checklist persiapan operasional, **Agenda Penjemputan Minggu Ini**, dan **Direktori Wilayah** dengan bar persentase partisipasi.
+- **Dashboard Warga (`app/(aplikasi)/warga/page.tsx`)**:
+  - 4 KPI (`Jadwal Berikutnya`, `Ketepatan Petugas`, `Total Transaksi`, `Nilai Nota Terakhir`), panel status penjemputan + `Denah` terang + `TandaiBarang`, serta **Rekam Kehadiran Petugas** dan **Tarif Material Berlaku**.
+- **Dashboard Mitra Pengumpul (`app/(aplikasi)/pengepul/page.tsx`)**:
+  - 4 KPI (`Titik Wilayah Rute`, `Rumah Siap Jemput`, `Sudah Dilayani`, `Total Pembayaran Tunai`), **Daftar Rute Penjemputan** bernomor urut dengan tombol aksi konfirmasi tiba/menimbang, serta panel kesiapan rute.
+
+---
+
+## 5. Aset Visual Baru (`public/gambar/`)
+
+Seluruh ilustrasi dan foto editorial baru disimpan di `public/gambar/` (antara lain `hero-komunitas.jpg`, `gedung-ecova.png`, `pusat-operasional-3d.png`, `kantor-ecova.jpg`, `warga-editorial.jpg`, `mitra-editorial.jpg`, `timbang-studio.jpg`, `rumah-warga.jpg`, dan lainnya).
+
+---
+
+## 6. Verifikasi Teknis Terakhir
+
+- `npm run periksa` (`tsc --noEmit`): lulus tanpa error.
+- Pengujian rute HTTP lokal (`/`, `/keunggulan`, `/masuk`, `/rt`, `/warga`, `/pengepul`): seluruhnya merespons `200`.
