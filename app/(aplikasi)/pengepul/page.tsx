@@ -86,3 +86,97 @@ export default async function Rute() {
         </div>
 
         <div className={`${KARTU_KORPORAT} p-5`}>
+          <p className="text-[12px] font-semibold text-abu">Total Pembayaran Tunai</p>
+          <p className="mt-2 text-[28px] font-bold tracking-tight text-tinta">{rupiah(totalRupiah)}</p>
+          <p className="mt-1 text-[12px] text-abu">Akumulasi rute aktif saat ini</p>
+        </div>
+      </section>
+
+      {/* Main Two-Column Layout */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-start">
+        {/* Left: Route Stops */}
+        <section aria-label="Daftar rute" className={`${KARTU_KORPORAT} overflow-hidden`}>
+          <div className="flex items-center justify-between border-b border-garis px-6 py-4">
+            <div>
+              <h2 className="font-sans text-[16px] font-semibold text-tinta">
+                {beres ? 'Seluruh Rute Hari Ini Selesai' : 'Daftar Rute Penjemputan'}
+              </h2>
+              <p className="text-[12px] text-abu">Konfirmasi kedatangan di lokasi untuk mulai mencatat timbangan warga.</p>
+            </div>
+            <span className="rounded-full bg-[#f4f6fa] px-3 py-1 text-[12px] font-semibold text-tinta">
+              {rute.length} titik
+            </span>
+          </div>
+
+          <ol className="divide-y divide-garis">
+            {rute.map((k, idx) => {
+              const st = statusRute(k, p);
+              const bisaBuka = st.kode === 'tiba' || st.kode === 'selesai';
+              const sedangGiliran = k.id === giliran;
+              return (
+                <li key={k.id} className="p-5 sm:px-6">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="flex items-start gap-3.5">
+                      <span
+                        className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-[10px] text-[13px] font-bold ${
+                          st.kode === 'selesai'
+                            ? 'bg-hutan text-white'
+                            : sedangGiliran
+                              ? 'bg-[#eef8f2] text-hutan ring-1 ring-hutan/30'
+                              : 'bg-[#f4f6fa] text-abu'
+                        }`}
+                      >
+                        {st.kode === 'selesai' ? <Check weight="bold" size={16} /> : String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-sans text-[16px] font-semibold text-tinta">{k.gang}</h3>
+                          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${st.kelas}`}>
+                            {st.teks}
+                          </span>
+                        </div>
+                        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-abu">
+                          <span className="inline-flex items-center gap-1">
+                            <Clock size={14} /> {jamIndo(k.jam)}
+                          </span>
+                          <span>·</span>
+                          <span>
+                            {st.kode === 'selesai'
+                              ? `${k.sudah} rumah · ${rupiah(k.rupiah)}`
+                              : st.kode === 'tiba'
+                                ? `${k.sudah} dari ${Math.max(k.rumah, k.sudah)} rumah selesai`
+                                : k.rumah
+                                  ? `${k.rumah} rumah siap (${k.kantong} kantong)`
+                                  : `${k.jumlah_rumah} rumah terdaftar`}
+                          </span>
+                        </p>
+                        {k.diganti && (
+                          <p className="mt-1 text-[12px] font-medium text-hutan">
+                            Menggantikan {k.pengepul_tetap}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {bisaBuka && (
+                      <Link
+                        href={`/pengepul/gang/${k.id}`}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-garis bg-white px-3.5 text-[13px] font-semibold text-tinta transition-colors hover:bg-[#f4f6fa]"
+                      >
+                        <span>{st.kode === 'selesai' ? 'Lihat Catatan' : 'Buka Daftar Rumah'}</span>
+                        <ArrowRight weight="bold" size={14} />
+                      </Link>
+                    )}
+                  </div>
+
+                  {sedangGiliran && st.kode === 'hari_ini' && (
+                    <div className="mt-4 pl-11">
+                      <TombolTiba id={k.id} gang={k.gang} />
+                    </div>
+                  )}
+                  {sedangGiliran && st.kode === 'tiba' && (
+                    <div className="mt-4 pl-11">
+                      <Link
+                        href={`/pengepul/gang/${k.id}`}
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-hutan px-5 text-[13px] font-semibold text-white transition-colors hover:bg-rimba"
+                      >
