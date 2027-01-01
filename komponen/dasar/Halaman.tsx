@@ -15,3 +15,16 @@ export function KepalaHalaman({ judul, keterangan, kembali, children }: { judul:
         {children}
       </div>
     </header>
+  );
+}
+
+/** Layar kosong selalu menjelaskan apa yang akan muncul di sini dan langkah berikutnya. */
+export function Kosong({ ikon, judul, children }: { ikon: ReactNode; judul: string; children?: ReactNode }) {
+  return (
+    <div className="rounded-[16px] border border-garis bg-white px-6 py-12 text-center shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+      <span className="mx-auto mb-5 grid size-14 place-items-center rounded-[14px] bg-[#eef8f2] text-hutan">{ikon}</span>
+      <h2 className="font-sans text-[20px] font-semibold text-tinta">{judul}</h2>
+      {children && <div className="mx-auto mt-2 max-w-[44ch] text-[14px] text-abu">{children}</div>}
+    </div>
+  );
+}
