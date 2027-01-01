@@ -45,3 +45,41 @@ export default async function HalamanMitra({
             <h1 className="mt-3 text-[clamp(34px,4.5vw,56px)] leading-[1.03]">
               Bawa jadwal jemput terukur ke kawasan atau kota Anda
             </h1>
+            <p className="mt-5 max-w-[48ch] text-[18px] leading-relaxed text-abu">
+              Selain gratis untuk warga dan pengurus RT, ECOVA bermitra dengan pengelola properti, pemerintah daerah, dan industri daur ulang untuk membangun rantai pasok sirkular yang bisa diaudit.
+            </p>
+
+            <div className="mt-10 grid gap-5">
+              {MANFAAT.map((m) => {
+                const Ikon = m.ikon;
+                return (
+                  <div key={m.judul} className="flex items-start gap-4 rounded-besar border border-garis bg-white p-5">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-sedang bg-embun text-hutan">
+                      <Ikon weight="duotone" size={24} />
+                    </span>
+                    <div>
+                      <h2 className="text-[20px]">{m.judul}</h2>
+                      <p className="mt-1 text-[15px] leading-relaxed text-abu">{m.isi}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14px] font-semibold text-abu">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle weight="fill" size={16} className="text-daun" /> Onboarding pilot 14 hari
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle weight="fill" size={16} className="text-daun" /> Unduh laporan tabel Excel siap periksa
+              </span>
+            </div>
+          </div>
+
+          <FormMitra awalSegmen={awalSegmen} />
+        </div>
+      </main>
+      <KakiPerusahaan denganCta={false} />
+    </>
+  );
+}
