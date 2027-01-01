@@ -29,3 +29,28 @@ const GARIS: Record<string, React.ReactNode> = {
       <path d="M7 9h10M7 15h10" />
     </>
   ),
+  lain: (
+    <>
+      <path d="M8 7h8l1.5 12.5a1.5 1.5 0 0 1-1.5 1.5H8a1.5 1.5 0 0 1-1.5-1.5L8 7Z" />
+      <path d="M10 7V5a2 2 0 0 1 4 0v2" />
+    </>
+  ),
+};
+
+export function IkonBarang({ ikon, className = 'size-8' }: { ikon: string; className?: string }) {
+  return (
+    <span className={`grid shrink-0 place-items-center rounded-full bg-embun text-hutan ${className}`} aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="size-[55%]"
+      >
+        {GARIS[ikon] ?? GARIS.lain}
+      </svg>
+    </span>
+  );
+}
