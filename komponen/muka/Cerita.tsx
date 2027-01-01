@@ -143,7 +143,7 @@ export function Cerita() {
               <Link href="/daftar/rt" className={tombol('terang', 'besar', 'max-sm:hidden')}>Daftarkan RT-mu</Link>
             </div>
           </div>
-          <div className="pointer-events-auto mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 self-start rounded-besar bg-rimba/85 p-3 pl-5 max-sm:w-full sm:w-[560px] max-sm:flex-col max-sm:items-stretch max-sm:pl-3">
+          <div className="pointer-events-auto mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 self-start rounded-besar bg-rimba/85 p-3 pl-5 w-full max-w-[560px] max-sm:flex-col max-sm:items-stretch max-sm:pl-3">
             <p className="max-w-[34ch] flex-1 text-[15px] max-sm:px-1.5 max-sm:pt-1 leading-snug font-semibold sm:text-[16px]" aria-live="polite">{kabar}</p>
             <button type="button" onClick={lewat} disabled={jalan} className={tombol('lembut', 'sedang', 'shrink-0')}><Truck weight="fill" size={20} /> Jalankan Rabu</button>
           </div>
