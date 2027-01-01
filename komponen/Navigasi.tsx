@@ -108,3 +108,46 @@ export function Navigasi({ peran, nama, tempat, notaBaru, contoh }: { peran: Per
             <p className="truncate text-[14px] font-semibold text-tinta">{nama}</p>
             <p className="truncate text-[12px] text-abu">{tempat}</p>
           </div>
+          <Link
+            href="/"
+            className="flex min-h-10 items-center gap-2.5 rounded-[10px] border border-garis bg-white px-3 text-[13px] font-semibold text-abu transition-colors hover:bg-[#f4f6fa] hover:text-tinta"
+          >
+            <House weight="regular" size={18} />
+            <span>Kembali ke Beranda</span>
+          </Link>
+        </div>
+      </aside>
+
+      {!sedangMenimbang && (
+        <nav aria-label="Menu utama" className="tanpa-cetak fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+          <ul className="mx-auto flex max-w-[560px]">
+            {menu
+              .filter((m) => !m.lebar)
+              .map(({ ke, nama: n, Ikon }) => (
+                <li key={ke} className="min-w-0 flex-1">
+                  <Link
+                    href={ke}
+                    aria-current={aktif === ke ? 'page' : undefined}
+                    className={`relative grid min-h-[72px] place-items-center content-center gap-1 text-[13px] font-bold ${
+                      aktif === ke ? 'text-hutan' : 'text-[#5f7268]'
+                    }`}
+                  >
+                    <span className={`grid h-8 w-14 place-items-center rounded-full transition-colors ${aktif === ke ? 'bg-embun' : ''}`}>
+                      <Ikon weight="fill" size={23} />
+                    </span>
+                    {n}
+                    {n === 'Nota' && notaBaru > 0 && (
+                      <b className="absolute top-2 left-1/2 ml-2 rounded-full bg-kuning px-1.5 text-[12px] text-kopi">
+                        {notaBaru}
+                        <span className="sr-only"> nota baru</span>
+                      </b>
+                    )}
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </nav>
+      )}
+    </>
+  );
+}
