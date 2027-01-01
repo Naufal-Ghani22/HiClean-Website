@@ -24,3 +24,31 @@ const TANYA = [
 function Tanya() {
   return (
     <section id="tanya" aria-labelledby="judul-tanya" className="relative scroll-mt-20 overflow-hidden bg-[#f4f6fa] px-5 py-24 sm:px-8 lg:py-28">
+      <img src="/gambar/tentang-arsitektur.jpg" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full object-cover opacity-[0.06] [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]" />
+      <div className="relative mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <div>
+          <h2 id="judul-tanya" className="text-[clamp(32px,4.2vw,48px)]">
+            <span className="text-abu/45">Pertanyaan yang sering</span> diajukan.
+          </h2>
+          <p className="mt-4 max-w-[36ch] text-[16px] text-abu">
+            Masih ada pertanyaan soal penerapan di RT, kawasan, atau instansi Anda? Hubungi tim kami melalui{' '}
+            <Link href="/mitra" className="font-semibold text-hutan underline underline-offset-4">
+              halaman kemitraan
+            </Link>
+            .
+          </p>
+        </div>
+
+        <div className="divide-y divide-garis border-y border-garis">
+          {TANYA.map(([t, j]) => (
+            <details key={t} name="tanya" className="group">
+              <summary className="flex min-h-[70px] list-none items-center justify-between gap-5 py-4 text-[17px] font-bold sm:text-[18px] [&::-webkit-details-marker]:hidden">
+                {t}
+                <CaretDown weight="bold" size={18} className="shrink-0 text-hutan transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="max-w-[64ch] pb-5 text-[15px] leading-relaxed text-abu">{j}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
