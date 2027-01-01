@@ -1,25 +1,29 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { FormMasuk } from '@/komponen/FormMasuk';
-import { GambaranGang } from '@/komponen/GambaranGang';
 import { PanelPublik } from '@/komponen/PanelPublik';
-import { tombol } from '@/komponen/dasar/gaya';
-import { BERANDA, pengguna } from '@/lib/sesi';
+import kantorEcova from '@/public/gambar/kantor-ecova.jpg';
 
 export const metadata: Metadata = { title: 'Masuk' };
 
-export default async function Masuk() {
-  const p = await pengguna();
-  if (p) redirect(BERANDA[p.peran]);
+export default function Masuk() {
   return (
-    <PanelPublik judul="Masuk ke gangmu" sisi={<GambaranGang nama="Gang Melati" utama="Pengepul datang tiap minggu, berapa pun isinya" />}>
-      <FormMasuk />
-      <div className="mt-8 grid gap-3 border-t border-garis pt-6">
-        <p className="text-[17px]">Warga baru? <Link href="/daftar" className="font-bold text-hutan underline underline-offset-4">Daftar dengan kode gang</Link></p>
-        <p className="text-[17px]">Pengurus RT? <Link href="/daftar/rt" className="font-bold text-hutan underline underline-offset-4">Daftarkan RT-mu</Link></p>
-        <Link href="/coba" className={tombol('lembut', 'besar', 'mt-3')}>Coba tanpa daftar</Link>
-      </div>
-    </PanelPublik>
-  );
-}
+    <PanelPublik
+      judul="Masuk ke akun"
+      keterangan="Akses jadwal penjemputan, nota transaksi, dan laporan wilayah Anda."
+      sisi={
+        <div className="relative h-full w-full overflow-hidden">
+          <Image
+            src={kantorEcova}
+            alt="Ruang operasional PT Ecova Lingkungan Nusantara"
+            fill
+            unoptimized
+            sizes="55vw"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#071e15]/85 via-[#071e15]/20 to-transparent" />
+          <div className="relative z-10 flex h-full flex-col justify-end p-12 lg:p-14">
+            <p className="text-[13px] font-semibold tracking-wide text-pucuk">PT Ecova Lingkungan Nusantara</p>
+            <p className="mt-2 max-w-[34ch] text-[22px] leading-snug font-semibold text-white">
+              Pengelolaan material terpilah yang terstruktur untuk warga, mitra, dan pengelola wilayah.
