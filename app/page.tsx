@@ -52,3 +52,23 @@ function Tanya() {
         </div>
       </div>
     </section>
+  );
+}
+
+export default function Muka() {
+  return (
+    <>
+      <BilahAtas />
+      <main>
+        <Cerita />
+        <LayarPeran />
+        <AkordeonSistem />
+        <KeunggulanEcova />
+        <DampakBranding />
+        <PaketHarga />
+        <Tanya />
+      </main>
+      <KakiPerusahaan />
+    </>
+  );
+}
