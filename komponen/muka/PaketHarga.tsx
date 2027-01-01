@@ -73,3 +73,32 @@ export function PaketHarga() {
                 <p className={`text-[13px] font-bold uppercase ${p.unggul ? 'text-pucuk' : 'text-hutan'}`}>{p.nama}</p>
                 <p className="angka mt-4 text-[34px] leading-none">{p.harga}</p>
                 <p className={`mt-1.5 text-[13px] ${p.unggul ? 'text-white/75' : 'text-abu'}`}>{p.satuan}</p>
+                <p className={`mt-4 text-[14px] leading-relaxed ${p.unggul ? 'text-white/85' : 'text-abu'}`}>{p.isi}</p>
+
+                <ul className={`mt-6 grid gap-2.5 border-t pt-5 text-[14px] ${p.unggul ? 'border-white/15' : 'border-garis'}`}>
+                  {p.fitur.map((f) => (
+                    <li key={f} className="flex items-start gap-2">
+                      <Check weight="bold" size={16} className={`mt-0.5 shrink-0 ${p.unggul ? 'text-pucuk' : 'text-daun'}`} />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <Link
+                href={p.href}
+                className={`mt-7 inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-[14px] font-bold transition-colors ${
+                  p.unggul
+                    ? 'bg-white text-hutan hover:bg-pucuk hover:text-tinta'
+                    : 'bg-hutan text-white hover:bg-rimba'
+                }`}
+              >
+                {p.cta}
+              </Link>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
