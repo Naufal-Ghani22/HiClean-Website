@@ -38,3 +38,35 @@ export function Hitung() {
             <li key={b.nama} className="flex items-center justify-between gap-4 py-4">
               <div>
                 <b className="block text-[16px]">{b.nama}</b>
+                <span className="text-[13px] text-abu">{rupiah(b.harga)}/kg</span>
+              </div>
+              <span className="flex items-center gap-1 rounded-full bg-[#f4f6fa] p-1">
+                <button
+                  type="button"
+                  onClick={() => ubah(i, -0.5)}
+                  disabled={!berat[i]}
+                  aria-label={`Kurangi ${b.nama}`}
+                  className="grid size-8 place-items-center rounded-full bg-white text-hutan shadow-xs disabled:opacity-40"
+                >
+                  <Minus weight="bold" size={14} />
+                </button>
+                <b className="angka w-[54px] pt-0.5 text-center text-[17px]" aria-label={`${angka(berat[i]!)} kilogram`}>
+                  {angka(berat[i]!)}
+                  <span className="ml-0.5 text-[12px] text-abu">kg</span>
+                </b>
+                <button
+                  type="button"
+                  onClick={() => ubah(i, 0.5)}
+                  aria-label={`Tambah ${b.nama}`}
+                  className="grid size-8 place-items-center rounded-full bg-white text-hutan shadow-xs"
+                >
+                  <Plus weight="bold" size={14} />
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
