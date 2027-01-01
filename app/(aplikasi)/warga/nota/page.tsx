@@ -21,10 +21,10 @@ export default async function HalamanNota() {
       {nota.length === 0 ? (
         <Kosong ikon={<Receipt weight="fill" size={32} />} judul="Belum ada nota">Nota muncul otomatis setelah barangmu ditimbang dan dibayar di depan rumah.</Kosong>
       ) : (
-        <ul className="grid gap-2.5">
+        <ul className="grid grid-cols-1 gap-2.5">
           {nota.map((n) => (
             <li key={n.id}>
-              <Link href={`/warga/nota/${n.id}`} className={`${KARTU} flex items-center gap-4 px-5 py-4 transition-colors hover:bg-embun`}>
+              <Link href={`/warga/nota/${n.id}`} className={`${KARTU} flex items-center gap-3 px-5 py-4 sm:gap-4 transition-colors hover:bg-embun`}>
                 <span className="min-w-0 flex-1">
                   <b className="block text-[17px]">{hariTanggal(n.tanggal)}</b>
                   <span className="block truncate text-abu">{angka(n.berat)} kg | {n.jenis}</span>

@@ -64,7 +64,7 @@ export default async function DaftarRumah({ params }: { params: Promise<{ id: st
           {jalan && <div className="mt-4 max-lg:hidden"><SelesaiGang id={k.id} sisa={tujuan.length} gang={k.gang} /></div>}
         </div>
 
-        <div className="grid min-w-0 gap-8">
+        <div className="grid min-w-0 grid-cols-1 gap-8">
           {tujuan.length > 0 && <section><h2 className="mb-2.5 text-[23px]">Ada barang</h2><ul className={`${KARTU} divide-y divide-garis px-5`}>{tujuan.map((r) => <Baris key={r.id} r={r} />)}</ul></section>}
           {sudah.length > 0 && <section><h2 className="mb-2.5 text-[23px]">Sudah ditimbang</h2><ul className={`${KARTU} divide-y divide-garis px-5`}>{sudah.map((r) => <Baris key={r.id} r={r} />)}</ul></section>}
           {jalan && (

@@ -30,6 +30,9 @@
 }
 
 @layer base {
+  /* Kolom grid yang tidak ditulis ikut menyempit, jadi teks panjang tidak mendorong halaman melebar di HP kecil. */
+  *, ::before, ::after { grid-auto-columns: minmax(0, 1fr); }
+
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
   body { @apply bg-latar text-tinta font-sans antialiased; font-size: 16px; line-height: 1.5; }
   h1, h2, h3 { @apply font-rambu; line-height: 1.08; letter-spacing: -0.02em; font-weight: 800; text-wrap: balance; }

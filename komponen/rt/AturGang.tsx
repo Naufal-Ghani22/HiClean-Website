@@ -16,7 +16,7 @@ export function AturGang({ g, className, children }: { g: BahanGang; className: 
   const [tab, setTab] = useState<'jadwal' | 'bagikan'>(g.hari ? 'bagikan' : 'jadwal');
   return (
     <>
-      <button type="button" onClick={() => setBuka(true)} className={className} aria-label={`Atur ${g.nama}`}>{children}</button>
+      <button type="button" onClick={() => setBuka(true)} className={className}><span className="sr-only">Atur </span>{children}</button>
       <Lembar buka={buka} tutup={() => setBuka(false)} judul={g.nama}>
         <div role="tablist" aria-label="Pengaturan gang" className="mb-6 grid grid-cols-2 gap-1 rounded-sedang bg-latar p-1">
           {([['bagikan', 'Bagikan'], ['jadwal', 'Jadwal tetap']] as const).map(([id, nama]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`min-h-11 rounded-[12px] font-bold transition-colors ${tab === id ? 'bg-hutan text-white' : 'text-abu hover:text-tinta'}`}>{nama}</button>)}
@@ -64,13 +64,13 @@ function Bagikan({ g }: { g: BahanGang }) {
     setTimeout(() => setDisalin(false), 2600);
   };
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <div className="flex items-center justify-between gap-4 rounded-besar bg-embun px-5 py-4">
         <span className="font-semibold">Kode gang untuk warga</span><b className="angka pt-1 text-[24px] tracking-[0.04em] select-all">{g.kode}</b>
       </div>
       {g.pengingat ? (
         <>
-          <pre className="font-sans max-h-[240px] overflow-auto rounded-besar bg-latar p-5 text-[15px] leading-relaxed whitespace-pre-wrap">{g.pengingat.replaceAll('*', '')}</pre>
+          <pre tabIndex={0} aria-label="Teks pengingat" className="font-sans max-h-[240px] overflow-auto rounded-besar bg-latar p-5 text-[15px] leading-relaxed whitespace-pre-wrap">{g.pengingat.replaceAll('*', '')}</pre>
           <div className="grid gap-2.5">
             <button type="button" onClick={salin} className={tombol('utama')}>{disalin ? <CheckCircle weight="fill" size={22} /> : <Copy weight="fill" size={22} />}{disalin ? 'Tersalin, tinggal tempel' : 'Salin pengingat untuk grup WA'}</button>
             <div className="grid grid-cols-2 gap-2.5">

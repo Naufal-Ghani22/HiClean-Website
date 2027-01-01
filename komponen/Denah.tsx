@@ -50,13 +50,13 @@ export function Denah({ jumlah, rumah, status, latar = 'terang', bungkus, ketera
         </span>
       </span>
     );
-    return <div key={no} className="min-w-[38px]">{r && bungkus ? bungkus(r, isi) : isi}</div>;
+    return <div key={no} className="min-w-[34px]">{r && bungkus ? bungkus(r, isi) : isi}</div>;
   };
   const baris = (mulai: number) => Array.from({ length: kolom }, (_, i) => mulai + i * 2);
 
   return (
-    <div role="group" aria-label={keterangan} className="-mx-1 overflow-x-auto px-1 py-1.5">
-      <div style={{ minWidth: kolom * 43 }}>
+    <div role="group" aria-label={keterangan} tabIndex={kolom > 7 && !bungkus ? 0 : undefined} className="-mx-1 overflow-x-auto px-1 py-1.5">
+      <div style={{ minWidth: kolom * 39 }}>
         <div className="grid gap-[5px]" style={{ gridTemplateColumns: `repeat(${kolom}, minmax(0, 1fr))` }}>{baris(1).map((n) => petak(n, true))}</div>
         <div className={`aspal relative h-[42px] rounded-[6px] ${gelap ? 'bg-[#072c20]' : 'bg-[#dfe8e3]'}`} style={{ '--marka': gelap ? '#2b6650' : '#fff' } as React.CSSProperties}>
           <span className="absolute top-1/2 block w-[58px] -translate-y-[62%] transition-[left] duration-1000 ease-rem" style={{ left: letakPickup(status) }}>
