@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { sebagai, sistem } from '../lib/db/index.ts';
 import { tanamContoh, waktuMulai, type HasilBenih } from '../lib/contoh/benih.ts';
+import { hapusRuang } from '../lib/contoh/ruang.ts';
 import { waktuWib } from '../lib/waktu.ts';
 import { dbUji } from './bantu.ts';
 
@@ -87,5 +88,11 @@ describe('ruang contoh', () => {
     expect(baris.length).toBe(8);
     expect(baris.filter((x) => !x.datang).length).toBe(1);
     expect(baris.filter((x) => x.diganti).length).toBe(1);
+  });
+  it('bisa dihapus bersih tanpa menyentuh ruang lain', async () => {
+    await sistem((q) => hapusRuang(q, b.wilayahId));
+    const sisa = await sistem((q) => q<{ w: number; s: number }>`select (select count(*)::int from wilayah) as w,
+      (select count(*)::int from setoran s join profil p on p.id = s.warga_id where p.wilayah_id <> ${a.wilayahId}) as s`);
+    expect(sisa[0]).toEqual({ w: 1, s: 0 });
   });
 });

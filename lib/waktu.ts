@@ -54,3 +54,10 @@ export function sekarangContoh(waktuContoh: Date, disetel: Date, asli = new Date
   const lewat = Math.min(Math.max(asli.getTime() - disetel.getTime(), 0), 3 * 3_600_000);
   return new Date(waktuContoh.getTime() + lewat);
 }
+
+/** 'pagi', 'siang', 'sore', atau 'malam'. */
+export function bagianHari(jam: string): string {
+  const j = Number(jam.slice(0, 2));
+  return j < 11 ? 'pagi' : j < 15 ? 'siang' : j < 18 ? 'sore' : 'malam';
+}
+export const awalBesar = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);

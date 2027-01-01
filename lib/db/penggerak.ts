@@ -16,7 +16,7 @@ export async function penggerakPostgres(alamat: string): Promise<Penggerak> {
   const sql = postgres(alamat, { prepare: false, max: 4, idle_timeout: 20, onnotice: () => {} });
   return {
     transaksi: (kerja) =>
-      sql.begin((tx) => kerja(async (teks, isi) => [...(await tx.unsafe(teks, isi as never[]))])) as Promise<never>,
+      sql.begin((tx) => kerja(async (teks, isi) => [...(await tx.unsafe(teks, isi as never[]))])) as unknown as Promise<never>,
     mentah: async (teks) => void (await sql.unsafe(teks)),
     tutup: () => sql.end(),
   };

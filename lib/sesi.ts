@@ -24,7 +24,6 @@ export interface Pengguna {
   nama_wilayah: string;
   kota: string;
   contoh: boolean;
-  tetap: boolean;
   tanggal_contoh: string | null;
   /** Waktu yang dipakai semua aturan. Di ruang contoh ini jam tiruan. */
   sekarang: Date;
@@ -59,7 +58,7 @@ export const pengguna = cache(async (): Promise<Pengguna | null> => {
   return sistem(async (q) => {
     const [b] = await q<Omit<Pengguna, 'sekarang' | 'hariIni'> & { waktu_contoh: Date | null; waktu_disetel: Date | null }>`
       select p.id, p.nama, p.peran::text as peran, p.no_rumah, p.gang_id, g.nama as nama_gang, w.id as wilayah_id, w.nama as nama_wilayah,
-             w.kota, w.contoh, w.tetap, w.tanggal_contoh::text, w.waktu_contoh, w.waktu_disetel
+             w.kota, w.contoh, w.tanggal_contoh::text, w.waktu_contoh, w.waktu_disetel
       from sesi s join profil p on p.id = s.profil_id join wilayah w on w.id = p.wilayah_id left join gang g on g.id = p.gang_id
       where s.token_hash = ${sidikToken(token)} and s.kedaluwarsa > now() and p.aktif`;
     if (!b) return null;

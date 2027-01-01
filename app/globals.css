@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/overpass';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Overpass diturunkan dari huruf rambu jalan. Dipakai untuk judul, plang gang, dan angka. */
+  --font-rambu: 'Overpass Variable', 'Plus Jakarta Sans Variable', sans-serif;
+
+  --color-tinta: #12241d;
+  --color-abu: #4f6359;
+  --color-garis: #dbe6df;
+  --color-latar: #f2f7f4;
+  --color-embun: #e4f1e9;
+  --color-pucuk: #7fe3a4;
+  --color-daun: #1fb25a;
+  --color-hutan: #0f5c42;
+  --color-rimba: #0a3d2c;
+  --color-kuning: #ffc83d;
+  --color-kuning-muda: #fff1c9;
+  --color-kopi: #2b1f00;
+  --color-bata: #a92f1d;
+  --color-bata-muda: #fbe3de;
+
+  --radius-kecil: 10px;
+  --radius-sedang: 16px;
+  --radius-besar: 24px;
+
+  --ease-rem: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { @apply bg-latar text-tinta font-sans antialiased; font-size: 16px; line-height: 1.5; }
+  h1, h2, h3 { @apply font-rambu; line-height: 1.08; letter-spacing: -0.02em; font-weight: 800; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, [role='button'], summary, select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-daun); outline-offset: 3px; border-radius: 6px; }
+  ::selection { background: var(--color-pucuk); color: var(--color-tinta); }
+  dialog { color: inherit; }
+}
+
+@utility angka { font-family: var(--font-rambu); font-weight: 800; letter-spacing: -0.03em; font-feature-settings: 'tnum', 'lnum'; line-height: 1; }
+
+/* Plang nama gang: papan hijau dengan garis tepi putih di dalam, seperti rambu nama jalan. */
+@utility plang {
+  display: inline-flex; align-items: center; white-space: nowrap;
+  background: var(--color-hutan); color: #fff; font-family: var(--font-rambu); font-weight: 800; letter-spacing: -0.005em; line-height: 1;
+  border-radius: 0.5em; padding: 0.82em 0.95em 0.66em; outline: 0.1em solid #fff; outline-offset: -0.26em;
+}
+/* Versi untuk latar hijau. */
+@utility plang-terang { background: #fff; color: var(--color-hutan); outline-color: var(--color-hutan); }
+
+@layer components {
+  /* Atap rumah dari atas. Empat sisi dengan empat terang yang berbeda, warnanya dari --atap. */
+  .atap { --atap: #cfdfd6; display: block; width: 100%; height: 100%; }
+  .atap path { transition: fill 0.35s var(--ease-rem); }
+  .atap path:nth-child(1) { fill: color-mix(in oklab, var(--atap), #d9ffe6 16%); }
+  .atap path:nth-child(2) { fill: var(--atap); }
+  .atap path:nth-child(3) { fill: color-mix(in oklab, var(--atap), #04281b 9%); }
+  .atap path:nth-child(4) { fill: color-mix(in oklab, var(--atap), #04281b 5%); }
+
+  .aspal {
+    background-image: linear-gradient(90deg, var(--marka, #fff) 55%, transparent 0);
+    background-size: 28px 3px; background-repeat: repeat-x; background-position: 8px center;
+  }
+
+  /* Lembar: dari bawah di ponsel, di tengah pada layar lebar. */
+  dialog.lembar {
+    margin: auto auto 0; width: 100%; max-width: 560px; max-height: min(92dvh, 860px); overflow: auto; overscroll-behavior: contain;
+    border-radius: 28px 28px 0 0; background: #fff; color: var(--color-tinta); padding: 0;
+    transform: translateY(100%); transition: transform 0.38s var(--ease-rem), overlay 0.38s allow-discrete, display 0.38s allow-discrete;
+  }
+  dialog.lembar[open] { transform: none; }
+  @starting-style { dialog.lembar[open] { transform: translateY(100%); } }
+  dialog.lembar::backdrop { background: rgb(10 30 22 / 0); transition: background 0.3s, overlay 0.38s allow-discrete, display 0.38s allow-discrete; }
+  dialog.lembar[open]::backdrop { background: rgb(10 30 22 / 0.55); }
+  @starting-style { dialog.lembar[open]::backdrop { background: rgb(10 30 22 / 0); } }
+  @media (width >= 640px) {
+    dialog.lembar { margin: auto; border-radius: 28px; transform: translateY(24px) scale(0.98); opacity: 0; transition: transform 0.28s var(--ease-rem), opacity 0.2s, overlay 0.28s allow-discrete, display 0.28s allow-discrete; }
+    dialog.lembar[open] { opacity: 1; transform: none; }
+    @starting-style { dialog.lembar[open] { opacity: 0; transform: translateY(24px) scale(0.98); } }
+  }
+
+  /* Tepi sobekan nota. */
+  .sobek {
+    --g: 9px;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(var(--g) * 2) 51% repeat-x,
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(var(--g) * 2) 51% repeat-x;
+  }
+}
+
+@keyframes timbul { from { opacity: 0; transform: translateY(10px); } }
+@keyframes cetak { from { clip-path: inset(0 0 100% 0); transform: translateY(-12px); } to { clip-path: inset(0 0 0 0); } }
+@utility animasi-timbul { animation: timbul 0.4s var(--ease-rem) backwards; }
+@utility animasi-cetak { animation: cetak 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) backwards; }
+
+::view-transition-group(*) { animation-duration: 0.32s; animation-timing-function: var(--ease-rem); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  body { background: #fff; }
+  .tanpa-cetak { display: none !important; }
+}

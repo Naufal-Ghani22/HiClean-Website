@@ -12,7 +12,6 @@ create table wilayah (
   kota text not null default '',
   -- Ruang contoh memakai jam tiruan supaya alur seminggu bisa dicoba sekali duduk.
   contoh boolean not null default false,
-  tetap boolean not null default false,
   waktu_contoh timestamptz,
   waktu_disetel timestamptz,
   tanggal_contoh date,

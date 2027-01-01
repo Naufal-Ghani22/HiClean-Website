@@ -21,7 +21,8 @@ begin
   if old.tiba_pada is not null and (new.pengepul_id <> old.pengepul_id) then
     raise exception 'Pengepul tidak bisa diganti setelah tiba' using errcode = 'HC003';
   end if;
-  if new.gang_id <> old.gang_id or new.tanggal <> old.tanggal or new.pengepul_tetap_id <> old.pengepul_tetap_id then
+  if new.gang_id <> old.gang_id or new.tanggal <> old.tanggal
+     or (new.pengepul_tetap_id <> old.pengepul_tetap_id and (old.tiba_pada is not null or saya() is not null)) then
     raise exception 'Identitas kunjungan tidak bisa diubah' using errcode = 'HC004';
   end if;
   return new;

@@ -63,14 +63,14 @@ export function waktuMulai(asli: Date) {
   return { rabu, mulai: waktuWib(tambahHari(rabu, -1), '16:00') };
 }
 
-export async function tanamContoh(q: Kueri, asli = new Date(), tetap = false): Promise<HasilBenih> {
+export async function tanamContoh(q: Kueri, asli = new Date()): Promise<HasilBenih> {
   const { rabu, mulai } = waktuMulai(asli);
   const sabtu = tambahHari(rabu, 3);
   const acak = acakan(904);
   const wilayahId = randomUUID();
 
-  await q`insert into wilayah (id, nama, kota, contoh, tetap, waktu_contoh, waktu_disetel, tanggal_contoh)
-    values (${wilayahId}, 'RT 04 Kampung Contoh', 'Surabaya', true, ${tetap}, ${mulai}, ${asli}, ${rabu}::date)`;
+  await q`insert into wilayah (id, nama, kota, contoh, waktu_contoh, waktu_disetel, tanggal_contoh)
+    values (${wilayahId}, 'RT 04 Kampung Contoh', 'Surabaya', true, ${mulai}, ${asli}, ${rabu}::date)`;
 
   const profil: object[] = [];
   const orang = (peran: Peran, nama: string, gangId: string | null = null, no: number | null = null) => {
@@ -85,7 +85,7 @@ export async function tanamContoh(q: Kueri, asli = new Date(), tetap = false): P
   const gang = GANG.map((g, i) => {
     const id = randomUUID();
     const warga = Object.entries(g.warga).map(([no, nama]) => ({ no: Number(no), nama, id: orang('warga', nama, id, Number(no)) }));
-    return { ...g, id, urutan: i + 1, kode: tetap ? `${g.singkat}27` : `${g.singkat}${akhiran()}`, petugas: petugas[g.pengepul], warga };
+    return { ...g, id, urutan: i + 1, kode: `${g.singkat}${akhiran()}`, petugas: petugas[g.pengepul], warga };
   });
   const sari = gang[0]!.warga.find((w) => w.no === 7)!.id;
 

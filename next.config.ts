@@ -10,6 +10,7 @@ const keamanan = [
 
 const konfigurasi: NextConfig = {
   poweredByHeader: false,
+  devIndicators: false,
   // PGlite memuat berkas WASM sendiri, jadi jangan ikut dibundel.
   serverExternalPackages: ['@electric-sql/pglite'],
   experimental: { optimizePackageImports: ['@phosphor-icons/react'] },
