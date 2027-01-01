@@ -67,3 +67,60 @@ export function FormDaftar({ kodeAwal, gangAwal }: { kodeAwal: string; gangAwal:
           label="Kode wilayah"
           name="kode"
           autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="MELATI7K2P"
+          bantu="Tertera pada poster atau informasi dari pengelola wilayah"
+          hasil={hasil}
+          required
+          {...ubah('kode')}
+        />
+        {gang && (
+          <p className="-mt-1 flex items-start gap-2.5 rounded-sedang bg-embun px-4 py-3 lg:hidden">
+            <CheckCircle weight="fill" size={22} className="mt-0.5 shrink-0 text-daun" />
+            <span>
+              <b>{gang.nama}</b>, {gang.wilayah}
+              <br />
+              {jadwal(gang)}
+            </span>
+          </p>
+        )}
+        <div className="grid grid-cols-[1.6fr_1fr] gap-3">
+          <Isian label="Nama lengkap" name="nama" autoComplete="name" placeholder="Budi Santoso" hasil={hasil} required {...ubah('nama')} />
+          <Isian label="Nomor rumah" name="no_rumah" type="number" inputMode="numeric" min={1} max={60} placeholder="7" hasil={hasil} required {...ubah('no_rumah')} />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Isian label="Blok / Jalan" name="blok" placeholder="Blok C / Jl. Melati" hasil={hasil} {...ubah('blok')} />
+          <Isian label="Nomor WhatsApp" name="whatsapp" type="tel" placeholder="0812-xxxx-xxxx" hasil={hasil} {...ubah('whatsapp')} />
+        </div>
+        <Isian label="Nama akun" name="nama_akun" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="budi.santoso" bantu="Dipakai untuk masuk" hasil={hasil} required {...ubah('nama_akun')} />
+        <div className="relative">
+          <Isian label="Kata sandi" name="sandi" type={lihat ? 'text' : 'password'} autoComplete="new-password" minLength={8} bantu="Minimal 8 karakter" hasil={hasil} required />
+          <button
+            type="button"
+            onClick={() => setLihat((v) => !v)}
+            aria-label={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+            className="absolute top-[31px] right-1 grid size-[52px] place-items-center rounded-sedang text-abu hover:text-tinta"
+          >
+            {lihat ? <EyeSlash weight="fill" size={20} /> : <Eye weight="fill" size={20} />}
+          </button>
+        </div>
+        <PesanGagal hasil={hasil} kolom={['kode', 'nama', 'no_rumah', 'nama_akun', 'sandi']} />
+        <TombolKirim proses="Mendaftarkan">Daftar Akun</TombolKirim>
+        <p className="text-[13px] leading-relaxed text-abu">
+          Dengan mendaftar, Anda menyetujui{' '}
+          <Link href="/ketentuan" className="font-semibold text-hutan hover:text-rimba">Syarat &amp; Ketentuan</Link>{' '}
+          serta{' '}
+          <Link href="/privasi" className="font-semibold text-hutan hover:text-rimba">Kebijakan Privasi</Link>{' '}
+          ECOVA.
+        </p>
+      </form>
+      <p className="mt-6 border-t border-garis pt-5 text-[15px] text-abu">
+        Sudah punya akun?{' '}
+        <Link href="/masuk" className="font-semibold text-hutan transition-colors hover:text-rimba">
+          Masuk
+        </Link>
+      </p>
+    </PanelPublik>
+  );
+}
