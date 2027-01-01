@@ -195,3 +195,79 @@ export default async function BerandaWarga() {
                   <TandaiBarang
                     kunjungan={depan.id}
                     tanda={tanda}
+                    harga={harga}
+                    bisa={bisa}
+                    batas={`${malamBatas} pukul 20.00`}
+                    pengepul={depan.pengepul}
+                    sebutHari={awalBesar(sebutHari(depan.tanggal, p.hariIni))}
+                  />
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="py-10 text-center">
+              <CalendarCheck size={32} className="mx-auto text-abu" />
+              <h2 className="mt-3 font-sans text-[18px] font-semibold text-tinta">Jadwal wilayah belum ditetapkan</h2>
+              <p className="mx-auto mt-1 max-w-[42ch] text-[13px] text-abu">
+                Pengelola wilayah sedang menyiapkan jadwal rutin. Begitu aktif, informasi penjemputan akan muncul di sini.
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* Right: Attendance, Price List, Last Receipt */}
+        <div className="grid gap-6">
+          <section className={`${KARTU_KORPORAT} p-5`}>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-sans text-[15px] font-semibold text-tinta">Rekam Kehadiran Petugas</h2>
+              <Link href="/warga/riwayat" className="text-[12px] font-semibold text-hutan hover:underline">
+                Detail
+              </Link>
+            </div>
+            {riwayat.length ? (
+              <DeretHadir riwayat={riwayat} sekarang={p.sekarang} />
+            ) : (
+              <p className="text-[13px] text-abu">Riwayat kehadiran tercatat otomatis sejak kunjungan pertama.</p>
+            )}
+          </section>
+
+          <section className={`${KARTU_KORPORAT} overflow-hidden`}>
+            <div className="border-b border-garis px-5 py-4">
+              <h2 className="font-sans text-[15px] font-semibold text-tinta">Tarif Material Berlaku</h2>
+              <p className="text-[12px] text-abu">Harga per kilogram transparan sebelum penimbangan</p>
+            </div>
+            {harga.length ? (
+              <ul className="divide-y divide-garis px-5">
+                {harga.map((h) => (
+                  <li key={h.id} className="flex items-center gap-3 py-3">
+                    <IkonBarang ikon={h.ikon} className="size-8 shrink-0" />
+                    <span className="flex-1 text-[14px] font-medium text-tinta">{h.nama}</span>
+                    <span className="text-[14px] font-semibold text-tinta">{rupiah(h.per_kg!)}/kg</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-5 py-6 text-[13px] text-abu">Mitra pengumpul belum menetapkan tarif material.</p>
+            )}
+          </section>
+
+          {nota.length > 0 && (
+            <Link
+              href={`/warga/nota/${nota[0]!.id}`}
+              className={`${KARTU_KORPORAT} flex items-center justify-between gap-4 p-5 transition-colors hover:border-hutan/30 hover:bg-[#fafcfd]`}
+            >
+              <div>
+                <p className="text-[12px] font-semibold text-abu">Nota Terakhir</p>
+                <p className="mt-1 text-[20px] font-bold text-tinta">{rupiah(nota[0]!.total)}</p>
+                <p className="mt-0.5 text-[12px] text-abu">
+                  {tanggalIndo(nota[0]!.tanggal)} · {angka(nota[0]!.berat)} kg
+                </p>
+              </div>
+              <ArrowRight weight="bold" size={18} className="text-hutan" />
+            </Link>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
