@@ -1,19 +1,24 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import Image from 'next/image';
+import Link from 'next/link';
 import { FormDaftarRt } from '@/komponen/FormDaftarRt';
-import { GambaranGang } from '@/komponen/GambaranGang';
 import { PanelPublik } from '@/komponen/PanelPublik';
-import { BERANDA, pengguna } from '@/lib/sesi';
+import heroKomunitas from '@/public/gambar/hero-komunitas.jpg';
 
-export const metadata: Metadata = { title: 'Daftarkan RT' };
+export const metadata: Metadata = { title: 'Daftarkan Wilayah' };
 
-export default async function DaftarRt() {
-  const p = await pengguna();
-  if (p) redirect(BERANDA[p.peran]);
+export default function DaftarRt() {
   return (
-    <PanelPublik judul="Daftarkan RT-mu" keterangan="Diisi satu kali oleh pengurus. Setelah ini kamu menambah gang, pengepul, dan hari jemputnya."
-      sisi={<GambaranGang nama="Gang pertamamu" utama="Satu hari tetap untuk setiap gang" rinci="Warga cukup mengingat satu hari. Pengepul cukup mengikuti satu rute." />}>
-      <FormDaftarRt />
-    </PanelPublik>
-  );
-}
+    <PanelPublik
+      judul="Daftarkan wilayah"
+      keterangan="Untuk pengelola RT/RW, klaster perumahan, atau kawasan yang ingin mengatur jadwal penjemputan terjadwal."
+      sisi={
+        <div className="relative h-full w-full overflow-hidden">
+          <Image
+            src={heroKomunitas}
+            alt="Kawasan hunian dengan sistem pengelolaan material ECOVA"
+            fill
+            unoptimized
+            sizes="55vw"
+            className="object-cover"
+          />
