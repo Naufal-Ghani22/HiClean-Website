@@ -27,3 +27,26 @@ const PASAL = [
 ];
 
 export default function HalamanPrivasi() {
+  return (
+    <>
+      <BilahAtas />
+      <main className="bg-white px-5 py-16 sm:px-8 lg:py-24">
+        <div className="mx-auto max-w-[820px]">
+          <p className="text-[13px] font-bold tracking-wider text-hutan uppercase">Legal &amp; Privasi</p>
+          <h1 className="mt-2 text-[clamp(32px,4.5vw,52px)]">Kebijakan Privasi</h1>
+          <p className="mt-3 text-[15px] text-abu">Pembaruan terakhir: 1 Januari 2027 — PT Ecova Lingkungan Nusantara</p>
+
+          <div className="mt-10 grid gap-8 border-t border-garis pt-10">
+            {PASAL.map((p) => (
+              <section key={p.judul}>
+                <h2 className="text-[22px]">{p.judul}</h2>
+                <p className="mt-2.5 text-[16px] leading-relaxed text-abu">{p.isi}</p>
+              </section>
+            ))}
+          </div>
+        </div>
+      </main>
+      <KakiPerusahaan denganCta={false} />
+    </>
+  );
+}
