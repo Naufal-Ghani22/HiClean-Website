@@ -180,3 +180,73 @@ export default async function Rute() {
                         href={`/pengepul/gang/${k.id}`}
                         className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-hutan px-5 text-[13px] font-semibold text-white transition-colors hover:bg-rimba"
                       >
+                        <span>Lanjut Menimbang</span>
+                        <ArrowRight weight="bold" size={15} />
+                      </Link>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+
+          {beres && (
+            <div className="border-t border-garis bg-[#fafcfd] px-6 py-4">
+              <Link
+                href="/pengepul/rekap"
+                className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-hutan px-5 text-[13px] font-semibold text-white transition-colors hover:bg-rimba"
+              >
+                <span>Lihat Rekap Hari Ini</span>
+                <ArrowRight weight="bold" size={15} />
+              </Link>
+            </div>
+          )}
+        </section>
+
+        {/* Right: Availability & Upcoming Schedule */}
+        <aside className="grid gap-6">
+          {!beres && rute.some((k) => !k.tiba_pada) && (
+            <section className={`${KARTU_KORPORAT} p-5`}>
+              <h2 className="font-sans text-[15px] font-semibold text-tinta">
+                {rute.some((k) => k.berhalangan_pada) ? 'Status Berhalangan Terkirim' : 'Konfirmasi Kesiapan Rute'}
+              </h2>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-abu">
+                {rute.some((k) => k.berhalangan_pada)
+                  ? 'Pengelola wilayah sudah menerima pemberitahuan dan sedang menyiapkan petugas pengganti.'
+                  : 'Jika berhalangan berangkat, laporkan lebih awal agar pengelola wilayah dapat menunjuk pengganti.'}
+              </p>
+              <div className="mt-4">
+                <TombolBerhalangan
+                  id={rute.filter((k) => !k.tiba_pada).map((k) => k.id)}
+                  ya={!rute.some((k) => k.berhalangan_pada)}
+                  hari={awalBesar(hariTanggal(utama))}
+                />
+              </div>
+            </section>
+          )}
+
+          {hari.length > 1 && (
+            <section className={`${KARTU_KORPORAT} overflow-hidden`}>
+              <div className="border-b border-garis px-5 py-4">
+                <h2 className="font-sans text-[15px] font-semibold text-tinta">Jadwal Rute Berikutnya</h2>
+              </div>
+              <ul className="divide-y divide-garis px-5">
+                {hari.slice(1).map((t) => {
+                  const r = semua.filter((k) => k.tanggal === t);
+                  return (
+                    <li key={t} className="py-3.5">
+                      <p className="text-[14px] font-semibold text-tinta">{hariTanggal(t)}</p>
+                      <p className="mt-0.5 text-[12px] text-abu">
+                        {r.map((k) => k.gang).join(', ')}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}
