@@ -45,3 +45,41 @@ export function BilahAtas(_props?: { mengambang?: boolean }) {
           </Link>
           <Link
             href="/daftar"
+            className="inline-flex min-h-9 items-center rounded-full bg-hutan px-4 text-[14px] font-semibold text-white transition-colors hover:bg-rimba"
+          >
+            Daftar Akun
+          </Link>
+          <button
+            type="button"
+            onClick={() => setBuka((v) => !v)}
+            aria-expanded={buka}
+            aria-label={buka ? 'Tutup menu' : 'Buka menu'}
+            className="grid size-9 place-items-center rounded-full text-hutan hover:bg-[#eef8f2] lg:hidden"
+          >
+            {buka ? <X weight="bold" size={20} /> : <List weight="bold" size={20} />}
+          </button>
+        </div>
+      </div>
+
+      {buka && (
+        <div className="border-t border-garis bg-white px-5 py-4 lg:hidden">
+          <nav aria-label="Menu seluler" className="grid gap-1">
+            {TAUTAN.map((t) => (
+              <Link key={t.href} href={t.href} onClick={() => setBuka(false)} className="rounded-kecil px-3 py-2.5 text-[15px] font-semibold hover:bg-[#eef8f2]">
+                {t.label}
+              </Link>
+            ))}
+            <div className="mt-2 flex gap-2 border-t border-garis pt-3">
+              <Link href="/masuk" onClick={() => setBuka(false)} className={tombol('lembut', 'sedang', 'flex-1')}>
+                Masuk
+              </Link>
+              <Link href="/daftar" onClick={() => setBuka(false)} className={tombol('utama', 'sedang', 'flex-1')}>
+                Daftar Akun
+              </Link>
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
