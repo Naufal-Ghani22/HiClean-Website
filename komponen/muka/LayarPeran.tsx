@@ -57,3 +57,51 @@ export function LayarPeran() {
 
         <form action={mulaiContoh} className="mt-12 grid gap-6 lg:grid-cols-3">
           {KARTU.map((k) => (
+            <article
+              key={k.no}
+              className="group flex flex-col overflow-hidden rounded-[22px] border border-garis bg-[#f4f6fa] transition-shadow hover:shadow-[0_20px_50px_-24px_rgba(15,92,66,0.14)]"
+            >
+              <div className={`flex aspect-[16/10] w-full flex-col justify-between p-7 ${k.latar}`}>
+                <div className="flex items-center justify-between text-[12px] font-bold tracking-wider text-hutan uppercase">
+                  <span>{k.labelAtas}</span>
+                  <span className="angka text-abu/60">{k.no}</span>
+                </div>
+                <div>
+                  <p className="font-rambu text-[26px] leading-tight font-extrabold tracking-tight text-tinta">
+                    {k.nilaiAtas}
+                  </p>
+                  <p className="mt-1 text-[13px] font-medium text-abu">{k.subAtas}</p>
+                </div>
+              </div>
+
+              <div className="flex flex-1 flex-col justify-between p-7">
+                <div>
+                  <span className="text-[12px] font-bold tracking-wider text-hutan uppercase">{k.segmen}</span>
+                  <h3 className="mt-1.5 font-sans text-[24px] font-semibold tracking-tight text-tinta">{k.judul}</h3>
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-abu">{k.isi}</p>
+                </div>
+
+                {k.peran === 'pengelola' ? (
+                  <Link
+                    href="/mitra"
+                    className="mt-7 inline-flex items-center self-start text-[15px] font-semibold text-hutan transition-colors hover:text-rimba"
+                  >
+                    {k.cta}
+                  </Link>
+                ) : (
+                  <button
+                    name="peran"
+                    value={k.peran}
+                    className="mt-7 inline-flex items-center self-start text-[15px] font-semibold text-hutan transition-colors hover:text-rimba"
+                  >
+                    {k.cta}
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+        </form>
+      </div>
+    </section>
+  );
+}
