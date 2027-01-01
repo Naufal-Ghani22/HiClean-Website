@@ -157,3 +157,64 @@ export default function HalamanPaket() {
         <section aria-labelledby="judul-banding" className="relative overflow-hidden bg-[#f4f6fa] px-5 py-20 sm:px-8 lg:py-24">
           <img src="/gambar/rumah-warga.jpg" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full object-cover opacity-[0.06] [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]" />
           <div className="relative mx-auto max-w-[1200px]">
+            <h2 id="judul-banding" className="font-sans text-[clamp(24px,3vw,34px)] font-semibold tracking-tight text-tinta">
+              Rincian kapabilitas per paket
+            </h2>
+
+            <div className="mt-8 overflow-x-auto rounded-[20px] border border-garis bg-white">
+              <table className="w-full min-w-[640px] text-left text-[15px]">
+                <thead>
+                  <tr className="border-b border-garis text-[13px] font-bold text-abu uppercase">
+                    <th className="px-6 py-4">Kapabilitas</th>
+                    <th className="px-6 py-4">Wilayah &amp; Mitra (Rp149rb)</th>
+                    <th className="px-6 py-4 text-hutan">Pengelola Kawasan (Rp690rb)</th>
+                    <th className="px-6 py-4">Pemda &amp; Industri</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-garis">
+                  {PERBANDINGAN.map((row) => (
+                    <tr key={row.fitur} className="hover:bg-[#fafcfb]">
+                      <td className="px-6 py-4 font-medium text-tinta">{row.fitur}</td>
+                      {[row.wilayah, row.kawasan, row.pemda].map((ada, idx) => (
+                        <td key={idx} className="px-6 py-4">
+                          {ada ? (
+                            <Check weight="bold" size={18} className="text-daun" aria-label="Tersedia" />
+                          ) : (
+                            <Minus weight="bold" size={16} className="text-abu/40" aria-label="Tidak termasuk" />
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+              <h2 className="text-[clamp(28px,3.6vw,42px)]">
+                <span className="text-abu/45">Komitmen kami</span> dalam setiap kerja sama.
+              </h2>
+              <p className="text-[16px] leading-relaxed text-abu">
+                Model bisnis yang sehat bagi operasional ECOVA, sekaligus menjaga adopsi di tingkat warga tetap mudah.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
+              {JAMINAN_PAKET.map((j) => (
+                <article key={j.judul} className="rounded-[20px] border border-garis bg-[#f4f6fa] p-7">
+                  <h3 className="font-sans text-[19px] font-semibold text-tinta">{j.judul}</h3>
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-abu">{j.isi}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+      <KakiPerusahaan />
+    </>
+  );
+}
