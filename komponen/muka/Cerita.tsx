@@ -149,3 +149,61 @@ export function Cerita() {
           {/* Teksnya tidak menangkap klik, supaya rumah di belakangnya tetap bisa diketuk. */}
           <div className="mt-[clamp(18px,4.5vh,56px)] max-w-[740px] [&_a]:pointer-events-auto">
             <h1 className="text-[clamp(42px,5.3vw,72px)] leading-[0.98] tracking-[-0.035em] [text-wrap:normal]">
+              Sistem jemput terstruktur
+              <br />
+              <span className="text-pucuk">untuk setiap wilayah.</span>
+            </h1>
+            <p className="mt-5 max-w-[42ch] text-[clamp(17px,1.4vw,19px)] leading-relaxed text-white/85">
+              Mengelola penjadwalan rutin, pencatatan timbangan tunai, dan laporan material terpilah dalam satu platform terintegrasi.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                href="/daftar"
+                className="group inline-flex min-h-[50px] items-center gap-3 rounded-full bg-white py-1.5 pr-1.5 pl-6 text-[15px] font-bold text-[#0a261b] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.35)] transition-transform active:scale-[0.98]"
+              >
+                <span>Daftar Akun</span>
+                <span className="grid size-8 place-items-center rounded-full bg-hutan text-white transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <ArrowUpRight weight="bold" size={15} />
+                </span>
+              </Link>
+              <Link
+                href="/daftar/rt"
+                className="inline-flex min-h-[50px] items-center rounded-full border border-white/25 bg-white/10 px-6 text-[15px] font-bold text-white backdrop-blur-md transition-colors hover:bg-white/18 max-sm:hidden"
+              >
+                Daftarkan Wilayah
+              </Link>
+            </div>
+          </div>
+
+          <div className="pointer-events-auto mt-auto flex items-center gap-2.5 self-start text-[13px] font-medium text-white/70">
+            <span className="grid size-7 place-items-center rounded-full border border-white/20 bg-white/8 backdrop-blur-md">
+              <ArrowDown weight="bold" size={13} className="text-pucuk" />
+            </span>
+            <span>Gulir ke bawah atau ketuk rumah pada maket</span>
+          </div>
+        </div>
+
+        <Langkah waktu="Selasa · 16.00" judul="Warga menandai tiga kantong">
+          <p className="mt-3 text-[16px] leading-relaxed text-abu">Kantong ditaruh di depan rumah tanpa perlu menunggu kabar siapa yang akan mengambil.</p>
+          <ul className="mt-5 flex flex-wrap gap-2">{ISI_NOTA.map((b) => <li key={b.nama} className="flex items-center gap-2 rounded-full bg-latar py-1.5 pr-3.5 pl-2 text-[14px] font-bold"><IkonBarang ikon={b.ikon} className="size-7" />{b.nama}</li>)}</ul>
+        </Langkah>
+        <Langkah waktu="Rabu · 07.00" judul="Petugas masuk wilayah">
+          <p className="mt-3 text-[16px] leading-relaxed text-abu">Petugas menekan tiba di pintu masuk. Jamnya tercatat otomatis dan terbaca oleh seluruh warga.</p>
+        </Langkah>
+        <div data-langkah className="flex min-h-dvh items-end px-4 pb-6 sm:px-8 lg:items-center lg:px-[max(32px,calc((100vw-1200px)/2))] lg:pb-0">
+          <div className="sobek pointer-events-auto w-full bg-white px-6 py-9 shadow-[0_24px_60px_-20px_rgba(10,30,22,0.28)] sm:px-8 lg:max-w-[420px]">
+            <h2 className="text-[clamp(24px,2.5vw,32px)]">Ditimbang di tempat, dibayar tunai</h2>
+            <ul className="mt-5 border-t-2 border-dashed border-garis">
+              {ISI_NOTA.map((b) => <li key={b.nama} className="flex items-center gap-3 border-b border-garis py-2.5"><IkonBarang ikon={b.ikon} className="size-8" /><span className="flex-1 text-[15px]"><b>{b.nama}</b> <span className="ml-1 text-abu">{b.berat}</span></span><b className="angka pt-1 text-[17px]">{rupiah(b.uang)}</b></li>)}
+            </ul>
+            <p className="angka mt-5 text-[clamp(44px,5vw,60px)] text-hutan">{rupiah(17000)}</p>
+            <p className="mt-1.5 text-[14px] text-abu">Nota digital otomatis tersimpan di akun warga.</p>
+          </div>
+        </div>
+        <Langkah waktu="Rabu · 09.00" judul="Tetap lewat meski masih kosong">
+          <p className="mt-3 text-[16px] leading-relaxed text-abu">Jadwal tetap berjalan sesuai hari wilayahnya. Warga yang baru sempat menaruh barang tetap terlayani.</p>
+        </Langkah>
+      </div>
+    </section>
+  );
+}
