@@ -32,3 +32,30 @@ export function DampakBranding() {
               src={materialDetail}
               alt="Material daur ulang terkemas rapi di pusat sortir modern ECOVA"
               fill
+              sizes="(min-width: 1024px) 520px, 100vw"
+              className="object-cover"
+            />
+          </div>
+
+          <div>
+            <h2 id="judul-branding" className="text-[clamp(32px,4.2vw,48px)]">
+              <span className="text-abu/45">Transparansi yang</span> membangun kebiasaan.
+            </h2>
+            <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-abu">
+              ECOVA dirancang untuk mengubah penjemputan barang bekas menjadi infrastruktur lingkungan yang pasti, tepercaya, dan bernilai ekonomi bagi semua pihak.
+            </p>
+
+            <div className="mt-8 grid gap-5 border-t border-garis pt-7 sm:grid-cols-2">
+              {KOMITMEN.map((k) => (
+                <div key={k.judul}>
+                  <h3 className="font-sans text-[16px] font-semibold text-tinta">{k.judul}</h3>
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-abu">{k.isi}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
