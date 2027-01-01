@@ -16,3 +16,23 @@ const KEUNGGULAN = [
   },
   {
     no: '04',
+    judul: 'Keamanan & integritas data',
+    isi: 'Jam tiba dicatat langsung oleh sistem, nota terkunci otomatis setelah selesai, dan data tiap rumah hanya bisa dibuka pemiliknya.',
+  },
+];
+
+/** Bagian keunggulan inovasi ECOVA dengan tata letak editorial hairline tanpa kartu ikon generik. */
+export function KeunggulanEcova() {
+  return (
+    <section id="keunggulan" aria-labelledby="judul-keunggulan" className="relative scroll-mt-20 overflow-hidden bg-white px-5 py-24 sm:px-8 lg:py-28">
+      <img src="/gambar/pusat-kendali.jpg" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full object-cover opacity-[0.06] [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]" />
+      <div className="relative mx-auto max-w-[1200px]">
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+          <h2 id="judul-keunggulan" className="text-[clamp(32px,4.4vw,52px)]">
+            Kelola daur ulang <span className="text-abu/45">yang sepenuhnya terpantau.</span>
+          </h2>
+          <p className="max-w-[46ch] text-[17px] leading-relaxed text-abu">
+            Bukan sekadar aplikasi jemput sampah biasa. ECOVA memastikan setiap kunjungan tercatat rapi, adil bagi warga, dan mudah diaudit pengelola.
+          </p>
+        </div>
+
