@@ -65,14 +65,14 @@ export function BilahContoh(k: KeadaanContoh & { peran: Peran; jam: string; ruan
           <p className="text-[13px] text-white/70">{k.jam}</p>
         </div>
         <span className="angka grid size-9 shrink-0 place-items-center rounded-[10px] bg-pucuk pt-1 text-[18px] text-tinta" aria-label={`Langkah ${l.ke} dari 6`}>{l.ke}</span>
-        <p className="min-w-0 flex-1 text-[14px] leading-snug font-semibold sm:text-[15px]" aria-live="polite">{l.teks}</p>
-        {l.aksi && <button type="button" disabled={jalan} onClick={() => pergi(l.aksi!)} className="min-h-11 shrink-0 rounded-[12px] bg-kuning px-4 text-[14px] font-extrabold text-kopi hover:bg-[#ffd25f] disabled:opacity-60 sm:text-[15px]">{l.tombol}</button>}
+        <p className={`min-w-0 flex-1 text-[14px] leading-snug font-semibold sm:text-[15px] ${l.aksi ? 'max-sm:sr-only' : ''}`} aria-live="polite">{l.teks}</p>
+        {l.aksi && <button type="button" disabled={jalan} onClick={() => pergi(l.aksi!)} className="min-h-11 shrink-0 rounded-[12px] bg-kuning px-4 text-[15px] font-extrabold text-kopi hover:bg-[#ffd25f] disabled:opacity-60 max-sm:flex-1">{l.tombol}</button>}
         <button type="button" onClick={() => setBuka(true)} className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-white/10 hover:bg-white/20" aria-label="Atur ruang contoh: ganti peran, waktu, atau perangkat"><SlidersHorizontal weight="bold" size={20} /></button>
       </div>
 
       <Lembar buka={buka} tutup={() => setBuka(false)} judul="Atur ruang contoh">
         <div className="grid gap-7 text-tinta">
-          <p className="text-abu lg:hidden">Sekarang {k.jam}</p>
+          <div><p className="text-[17px] font-semibold">{l.teks}</p><p className="mt-1 text-abu">Sekarang {k.jam}</p></div>
           <section>
             <h3 className="mb-3 text-[19px]">Lihat sebagai</h3>
             <div className="grid grid-cols-3 gap-2">

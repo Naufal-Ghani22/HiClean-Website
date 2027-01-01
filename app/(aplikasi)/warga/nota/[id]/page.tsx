@@ -16,7 +16,7 @@ export default async function RincianNota({ params }: { params: Promise<{ id: st
   return (
     <div className="max-w-[460px] lg:max-w-[980px]">
       <KepalaHalaman judul={n.dibuka_pada ? 'Nota' : 'Nota baru untukmu'} kembali={{ ke: '/warga/nota', nama: 'Semua nota' }} />
-      <div className="grid gap-8 lg:grid-cols-[460px_1fr] lg:items-start lg:gap-14">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[460px_1fr] lg:items-start lg:gap-14">
         <LembarNota n={n} animasi={!n.dibuka_pada} />
         <LaporNota setoran={n.id} laporan={n.laporan} />
       </div>

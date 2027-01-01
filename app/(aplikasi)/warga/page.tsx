@@ -33,7 +33,7 @@ export default async function BerandaWarga() {
   const malamBatas = depan && selisihHari(p.hariIni, depan.tanggal) === 1 ? 'malam ini' : depan ? NAMA_HARI[hariKe(tambahHari(depan.tanggal, -1))] : '';
 
   return (
-    <div className="grid gap-x-8 gap-y-9 lg:grid-cols-[minmax(0,1.45fr)_minmax(300px,1fr)] lg:items-start">
+    <div className="grid grid-cols-1 gap-x-8 gap-y-9 lg:grid-cols-[minmax(0,1.45fr)_minmax(300px,1fr)] lg:items-start">
       <section aria-label="Jemputan berikutnya" className="overflow-hidden rounded-[28px] bg-hutan p-5 text-white sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <span className="plang plang-terang text-[15px] sm:text-[17px]">{p.nama_gang}</span>
@@ -70,7 +70,7 @@ export default async function BerandaWarga() {
         )}
       </section>
 
-      <div className="grid gap-9">
+      <div className="grid min-w-0 gap-9">
         <section>
           <div className="mb-3.5 flex items-baseline justify-between gap-3">
             <h2 className="text-[23px]">{riwayat.length ? `Datang ${datang} dari ${riwayat.length} ${depan ? NAMA_HARI[hariKe(depan.tanggal)] : 'kunjungan'}` : 'Riwayat kedatangan'}</h2>

@@ -31,10 +31,9 @@ export default async function Rekap({ searchParams }: { searchParams: Promise<{ 
           <h2 className="mb-3 text-[23px]">Isi muatan</h2>
           <ul className={`${KARTU} grid gap-5 p-5 sm:p-6`}>
             {jenis.map((j) => (
-              <li key={j.nama} className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3.5">
+              <li key={j.nama} className="grid grid-cols-[auto_1fr] items-center gap-x-3.5">
                 <IkonBarang ikon={j.ikon} className="size-11" />
-                <span><span className="flex items-baseline justify-between gap-2"><b>{j.nama}</b><span className="text-abu">{angka(j.berat)} kg</span></span><span className="mt-1.5 block h-2.5 rounded-full bg-latar"><i className="block h-full rounded-full bg-daun" style={{ width: `${(j.berat / puncak) * 100}%` }} /></span></span>
-                <b className="angka min-w-[92px] pt-1 text-right text-[19px]">{rupiah(j.rupiah)}</b>
+                <span><span className="flex items-baseline justify-between gap-2"><span><b>{j.nama}</b> <span className="ml-1 whitespace-nowrap text-abu">{angka(j.berat)} kg</span></span><b className="angka text-[19px]">{rupiah(j.rupiah)}</b></span><span className="mt-1.5 block h-2.5 rounded-full bg-latar"><i className="block h-full rounded-full bg-daun" style={{ width: `${(j.berat / puncak) * 100}%` }} /></span></span>
               </li>
             ))}
           </ul>

@@ -68,7 +68,7 @@ export default async function Rute() {
     );
   }
   return (
-    <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] lg:items-start">
+    <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] lg:items-start">
       <section aria-label="Rute">
         <KepalaHalaman judul={beres ? 'Rute hari ini selesai' : `${hariIni ? `${NAMA_HARI[hariKe(utama)]} ini` : NAMA_HARI[hariKe(utama)]}, ${rumah} rumah`}
           keterangan={beres ? `${rute.reduce((a, k) => a + k.sudah, 0)} rumah dilayani, ${rupiah(rute.reduce((a, k) => a + k.rupiah, 0))} dibayarkan.` : `${rute.length} gang | sekitar ${kantong} kantong`} />
