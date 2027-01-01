@@ -133,3 +133,55 @@ export default function HalamanCaraKerja() {
                 <article key={item.peran} className="flex flex-col justify-between rounded-[20px] border border-garis bg-white p-7">
                   <div>
                     <h3 className="font-sans text-[21px] font-semibold text-tinta">{item.peran}</h3>
+                    <p className="mt-2 text-[14px] leading-relaxed text-abu">{item.ringkas}</p>
+                    <ol className="mt-5 grid gap-3.5 border-t border-garis pt-5 text-[14px] leading-relaxed text-tinta/85">
+                      {item.langkah.map((l, idx) => (
+                        <li key={l} className="grid grid-cols-[26px_1fr] items-baseline gap-2">
+                          <span className="angka text-[13px] leading-relaxed text-hutan">0{idx + 1}</span>
+                          <span>{l}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white px-5 py-20 sm:px-8 lg:py-28">
+          <div className="mx-auto max-w-[1200px]">
+            <h2 className="text-[clamp(30px,3.8vw,46px)]">Empat fase siklus mingguan</h2>
+            <p className="mt-3 max-w-[54ch] text-[17px] text-abu">
+              Dari hari persiapan hingga rekap akhir minggu, semuanya berjalan dalam urutan yang konsisten.
+            </p>
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
+              {FASE.map((f) => (
+                <article key={f.no} className="rounded-[20px] border border-garis bg-[#f4f6fa] p-7 sm:p-8">
+                  <div className="flex items-center justify-between text-[13px] font-bold text-hutan">
+                    <span className="uppercase">{f.waktu}</span>
+                    <span className="angka text-abu/60">{f.no}</span>
+                  </div>
+                  <h3 className="mt-3 font-sans text-[22px] font-semibold text-tinta">{f.judul}</h3>
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-abu">{f.isi}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#f4f6fa] px-5 py-20 sm:px-8 lg:py-24">
+          <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+            <h2 className="text-[clamp(30px,3.8vw,44px)]">
+              <span className="text-abu/45">Warga tanpa HP</span> tetap terlayani penuh.
+            </h2>
+            <p className="text-[17px] leading-relaxed text-abu">
+              Banyak sistem digital gagal di lapangan karena mewajibkan semua warga memakai aplikasi. Di ECOVA, petugas tetap mencatat nomor rumah saat menimbang. Jika suatu hari penghuni atau keluarganya membuat akun, seluruh nota lamanya otomatis muncul.
+            </p>
+          </div>
+        </section>
+      </main>
+      <KakiPerusahaan />
+    </>
+  );
+}
