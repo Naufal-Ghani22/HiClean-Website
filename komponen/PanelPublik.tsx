@@ -15,3 +15,16 @@ export function PanelPublik({ judul, keterangan, children, sisi }: { judul: stri
             href="/"
             className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-garis bg-[#f4f6fa] px-4 text-[13px] font-semibold text-tinta transition-colors hover:bg-[#e8edf2]"
           >
+            <ArrowLeft weight="bold" size={14} />
+            <span>Kembali ke Beranda</span>
+          </Link>
+        </div>
+        <div className="my-auto w-full max-w-[440px] py-10">
+          <h1 className="text-[clamp(34px,4.4vw,46px)]">{judul}</h1>
+          {keterangan && <p className="mt-3 text-[16px] leading-relaxed text-abu">{keterangan}</p>}
+          <div className="mt-8">{children}</div>
+        </div>
+      </div>
+    </main>
+  );
+}
