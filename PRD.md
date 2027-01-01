@@ -18,3 +18,25 @@ Menetapkan **satu hari jemput rutin yang pasti per wilayah**, mencatat kedatanga
 ## 2. Peran Pengguna & Kebutuhan Fungsional
 
 | Peran | Tujuan Utama | Fitur Wajib |
+|---|---|---|
+| **Warga / Penghuni** (`warga`) | Mengetahui jadwal pasti, menyiapkan barang, dan menyimpan nota tunai. | - Melihat jadwal jemput berikutnya & status petugas di `Denah` wilayah.<br>- Menandai perkiraan jumlah kantong & jenis barang (atau menandai kosong) sebelum batas waktu.<br>- Melihat daftar tarif per kg yang ditetapkan pengumpul.<br>- Melihat riwayat kehadiran petugas (datang, diganti, atau tidak datang).<br>- Membuka arsip nota digital dan melaporkan selisih jika berat/harga/uang tidak sesuai. |
+| **Mitra Pengumpul** (`pengepul`) | Memaksimalkan muatan per rute tanpa membuang waktu di jalan kosong. | - Melihat daftar rute harian beserta jumlah rumah & estimasi kantong siap jemput.<br>- Menekan tombol **Tiba** saat sampai di lokasi (tercatat otomatis oleh waktu server).<br>- Menimbang beberapa jenis material sekaligus; total rupiah dihitung otomatis.<br>- Mencatat transaksi rumah warga **tanpa akun/HP** berdasarkan nomor rumah.<br>- Mengatur tarif harga per kg dan melaporkan jika berhalangan berangkat.<br>- Melihat rekap muatan & total pembayaran tunai. |
+| **Pengelola Wilayah** (`pengelola`) | Menertibkan jadwal wilayah dan memantau partisipasi serta kepatuhan. | - Menambah wilayah/gang beserta rentang nomor rumah dan kode gabung warga.<br>- Memasang jadwal rutin (hari & jam) serta menunjuk mitra pengumpul tetap.<br>- Menunjuk petugas pengganti jika pengumpul tetap berhalangan.<br>- Membagikan pesan pengingat dan poster QR pendaftaran warga.<br>- Meninjau serta menanggapi laporan selisih nota dari warga.<br>- Mengunduh rekap riwayat penjemputan & tonase. |
+
+---
+
+## 3. Skema Paket & Model Bisnis
+
+Model monetisasi ECOVA dirancang agar partisipasi warga tetap gratis sementara operasional berkelanjutan:
+
+| Paket | Harga | Target Segmen | Cakupan Utama |
+|---|---|---|---|
+| **Warga & Rumah** | `Rp0` (Gratis) | Penghuni rumah tangga | Lihat jadwal mingguan, tandai barang dari rumah, simpan nota tunai pribadi. |
+| **Komunitas & Wilayah** | `Rp149rb / wilayah / bulan` *(Uji coba 14 hari)* | Pengelola RT/RW & mitra pengumpul | Peta rute & penunjukan pengganti, poster QR wilayah siap cetak, pencatatan non-HP & unduh tabel. |
+| **Kawasan & Properti** | `Rp690rb / kawasan / bulan` *(Hingga 10 klaster)* | Developer perumahan, apartemen, kawasan komersial | Dashboard pantau lintas klaster, pemantauan ketepatan jadwal, rekap berat bulanan siap lapor. |
+| **Pemda & Industri** | `Kustom` *(Kontrak tahunan)* | Dinas Lingkungan Hidup & industri daur ulang | Integrasi data lintas kelurahan, proyeksi volume material terpilah, pendampingan tim lapangan penuh. |
+
+---
+
+## 4. Alur Mode Contoh & Akun Demo
+
