@@ -131,3 +131,54 @@ export default function HalamanTentang() {
                   unoptimized
                   sizes="(min-width: 1024px) 600px, 100vw"
                   className="scale-[1.22] object-contain drop-shadow-[0_28px_48px_rgba(15,92,66,0.18)]"
+                />
+              </div>
+
+              <div>
+                <p className="text-[12px] font-bold tracking-wider text-hutan uppercase">Pusat Operasional</p>
+                <h2 className="mt-2.5 text-[clamp(28px,3.6vw,42px)]">
+                  Kendali operasional dari Sidoarjo <span className="text-abu/45">untuk seluruh Indonesia.</span>
+                </h2>
+                <p className="mt-4 max-w-[46ch] text-[16px] leading-relaxed text-abu">
+                  Dari kantor operasional kami di Kecamatan Tulangan, Sidoarjo, tim ECOVA mengoordinasikan aktivasi wilayah baru, pendampingan mitra lapangan, serta pemantauan layanan harian secara terpadu.
+                </p>
+
+                <div className="mt-8 grid gap-4">
+                  <div className="rounded-[20px] border border-garis border-t-white bg-gradient-to-b from-white to-[#f7faf8] p-5 shadow-[0_16px_32px_-12px_rgba(15,92,66,0.18),0_5px_0_0_#dbe5df] transition-transform duration-200 hover:-translate-y-0.5">
+                    <p className="text-[11px] font-bold tracking-wider text-hutan uppercase">Alamat Operasional</p>
+                    <p className="mt-1.5 font-sans text-[19px] font-semibold text-tinta">Tulangan, Sidoarjo</p>
+                    <p className="mt-0.5 text-[14px] text-abu">Kecamatan Tulangan, Kabupaten Sidoarjo, Jawa Timur</p>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="rounded-[20px] border border-garis border-t-white bg-gradient-to-b from-white to-[#f7faf8] p-5 shadow-[0_16px_32px_-12px_rgba(15,92,66,0.16),0_5px_0_0_#dbe5df] transition-transform duration-200 hover:-translate-y-0.5">
+                      <p className="text-[11px] font-bold tracking-wider text-abu uppercase">Jam Layanan</p>
+                      <p className="mt-1.5 text-[15px] font-semibold text-tinta">Senin – Jumat</p>
+                      <p className="mt-0.5 text-[13px] text-abu">08.30 – 17.00 WIB</p>
+                    </div>
+                    <div className="rounded-[20px] border border-garis border-t-white bg-gradient-to-b from-white to-[#f7faf8] p-5 shadow-[0_16px_32px_-12px_rgba(15,92,66,0.16),0_5px_0_0_#dbe5df] transition-transform duration-200 hover:-translate-y-0.5">
+                      <p className="text-[11px] font-bold tracking-wider text-abu uppercase">Korespondensi</p>
+                      <p className="mt-1.5 text-[15px] font-semibold text-hutan">halo@ecova.id</p>
+                      <p className="mt-0.5 text-[13px] text-abu">Respon 1×24 jam kerja</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-8">
+                  <Link
+                    href="/mitra"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-hutan px-6 text-[14px] font-bold text-white transition-colors hover:bg-rimba"
+                  >
+                    <span>Jadwalkan Pertemuan</span>
+                    <ArrowUpRight weight="bold" size={15} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <KakiPerusahaan />
+    </>
+  );
+}
