@@ -63,3 +63,28 @@ Enum peran: `peran = ('warga', 'pengepul', 'pengelola')`.
 Aturan bisnis kritis dijaga langsung oleh trigger PostgreSQL sehingga tetap aman meskipun kode aplikasi mengalami bug:
 
 - **`jaga_kedatangan`** (before update on `kunjungan`):
+  - `HC010`: Hanya `pengepul` yang boleh mencatat kedatangan (`tiba_pada`).
+  - `HC001`: `tiba_pada` yang sudah tercatat tidak dapat diubah/dimundurkan.
+  - `HC002`: Kedatangan hanya bisa dicatat pada tanggal kunjungan yang sesuai (zona `Asia/Jakarta`).
+  - `HC003`: Pengepul tidak dapat diganti setelah `tiba_pada` tercatat.
+  - `HC004`: Identitas kunjungan (`gang_id`, `tanggal`, `pengepul_tetap_id`) tidak boleh diubah.
+- **`jaga_setoran`** (before insert/update on `setoran`):
+  - `HC005`: Nota hanya bisa dibuat jika pengepul sudah menekan tiba.
+  - `HC006`: Hanya pengepul yang bertugas pada kunjungan tersebut yang dapat membuat setoran.
+  - `HC007`: Warga penerima setoran harus berada di gang yang dikunjungi.
+- **`jaga_total`** (deferred constraint trigger on `setoran` & `setoran_item`):
+  - `HC008`: Total rupiah pada `setoran` harus selalu sama persis dengan `SUM(subtotal)` pada `setoran_item`.
+- **`jaga_pengepul`** (before insert/update on `jadwal` & `kunjungan`):
+  - `HC009`: Pengepul yang ditunjuk harus berstatus `peran = 'pengepul'` dan berada di `wilayah_id` yang sama.
+
+---
+
+## 4. Menjalankan & Memasang Migrasi
+
+- **Mode Lokal (PGlite otomatis)**:
+  Jalankan `npm run dev` — migrasi terpasang otomatis ke folder `.data` saat aplikasi diakses.
+- **Mode PostgreSQL Eksternal**:
+  Isi `DATABASE_URL` pada `.env.local`, lalu jalankan:
+  ```bash
+  npm run db:pasang
+  ```
