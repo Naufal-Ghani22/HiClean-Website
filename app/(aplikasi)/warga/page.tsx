@@ -93,3 +93,105 @@ export default async function BerandaWarga() {
             {nota[0] ? `Terakhir ${tanggalIndo(nota[0].tanggal)}` : 'Belum ada penimbangan'}
           </p>
         </div>
+
+        <div className={`${KARTU_KORPORAT} p-5`}>
+          <p className="text-[12px] font-semibold text-abu">Nilai Nota Terakhir</p>
+          <p className="mt-2 text-[24px] font-bold tracking-tight text-tinta">{rupiah(nilaiTerakhir)}</p>
+          <p className="mt-1 text-[12px] text-abu">
+            {notaHariIni
+              ? 'Dibayar tunai hari ini'
+              : nota[0]
+                ? `${angka(nota[0].berat)} kg terangkut`
+                : 'Belum ada transaksi'}
+          </p>
+        </div>
+      </section>
+
+      {/* Main Two-Column Layout */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.45fr_1fr] lg:items-start">
+        {/* Left: Pickup Status & Action */}
+        <section aria-label="Status penjemputan" className={`${KARTU_KORPORAT} p-6`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-garis pb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-full bg-[#eef8f2] px-3 py-1 text-[12px] font-semibold text-hutan">
+                {p.nama_gang}
+              </span>
+              <span className="text-[13px] font-medium text-abu">Rumah No. {p.no_rumah}</span>
+            </div>
+            {status && (
+              <span
+                className={`rounded-full px-3 py-1 text-[12px] font-semibold ${
+                  status === 'tiba'
+                    ? 'bg-[#e0f2fe] text-[#0369a1]'
+                    : status === 'selesai'
+                      ? 'bg-[#eef8f2] text-hutan'
+                      : 'bg-[#f4f6fa] text-tinta'
+                }`}
+              >
+                {status === 'tiba' ? 'Petugas di Lokasi' : status === 'selesai' ? 'Selesai' : 'Terjadwal'}
+              </span>
+            )}
+          </div>
+
+          {depan && status ? (
+            <div className="mt-5">
+              <h2 className="font-sans text-[22px] font-semibold tracking-tight text-tinta">
+                <JudulKunjungan k={depan} s={status} hariIni={p.hariIni} />
+              </h2>
+              <p className="mt-1.5 text-[14px] text-abu">
+                {status === 'tiba'
+                  ? `Petugas tiba pukul ${jamIndo(depan.tiba_pada!)}`
+                  : status === 'selesai'
+                    ? `Penjemputan selesai pukul ${jamIndo(depan.tiba_pada!)}`
+                    : `${hariTanggal(depan.tanggal)} · Pukul ${jamIndo(depan.jam)}`}
+              </p>
+
+              {depan.berhalangan_pada && !depan.tiba_pada && (
+                <p className="mt-4 rounded-[12px] border border-[#fde68a] bg-[#fefce8] px-4 py-3 text-[13px] font-medium text-[#a16207]">
+                  {depan.pengepul} berhalangan hadir. Pengelola wilayah sedang menyiapkan petugas pengganti.
+                </p>
+              )}
+              {depan.diganti && (
+                <p className="mt-4 rounded-[12px] border border-[#bbf7d0] bg-[#eef8f2] px-4 py-3 text-[13px] font-medium text-hutan">
+                  {depan.pengepul} menggantikan {depan.pengepul_tetap} pada jadwal minggu ini.
+                </p>
+              )}
+
+              <div className="mt-5 rounded-[14px] border border-garis bg-[#fafcfd] p-4">
+                <Denah
+                  jumlah={jumlahRumah}
+                  rumah={[saya]}
+                  status={status}
+                  latar="terang"
+                  keterangan={`Denah ${p.nama_gang}, rumah nomor ${p.no_rumah}`}
+                />
+                <p className="mt-2.5 text-[12px] text-abu">
+                  {menandai
+                    ? `${menandai} rumah di wilayah ini sudah menandai barang siap jemput.`
+                    : 'Belum ada rumah yang menandai barang, namun petugas tetap melintas sesuai jadwal.'}
+                </p>
+              </div>
+
+              <div className="mt-5">
+                {notaHariIni ? (
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-[#bbf7d0] bg-[#eef8f2] p-5">
+                    <div>
+                      <p className="text-[12px] font-semibold text-hutan">Pembayaran Tunai Hari Ini</p>
+                      <p className="mt-1 text-[28px] font-bold tracking-tight text-tinta">{rupiah(notaHariIni.total)}</p>
+                    </div>
+                    <Link
+                      href={`/warga/nota/${notaHariIni.id}`}
+                      className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-hutan px-4 text-[13px] font-semibold text-white transition-colors hover:bg-rimba"
+                    >
+                      <span>Buka Rincian Nota</span>
+                      <ArrowRight weight="bold" size={15} />
+                    </Link>
+                  </div>
+                ) : status === 'selesai' ? (
+                  <p className="rounded-[12px] border border-garis bg-[#fafcfd] px-4 py-3 text-[13px] text-abu">
+                    Tidak ada transaksi dari rumah Anda hari ini. Jadwal berikutnya pada {hariTanggal(tambahHari(depan.tanggal, 7))}.
+                  </p>
+                ) : (
+                  <TandaiBarang
+                    kunjungan={depan.id}
+                    tanda={tanda}
