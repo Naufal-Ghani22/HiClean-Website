@@ -16,3 +16,17 @@ export function FormDaftarRt() {
           <Isian label="Kota / Kabupaten" name="kota" placeholder="Sidoarjo" hasil={hasil} required {...ubah('kota')} />
         </div>
         <Isian label="Nama pengelola" name="nama" autoComplete="name" placeholder="Budi Santoso" hasil={hasil} required {...ubah('nama')} />
+        <Isian label="Nama akun" name="nama_akun" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="melati.wilayah" bantu="Dipakai untuk masuk" hasil={hasil} required {...ubah('nama_akun')} />
+        <Isian label="Kata sandi" name="sandi" type="password" autoComplete="new-password" minLength={8} bantu="Minimal 8 karakter" hasil={hasil} required />
+        <PesanGagal hasil={hasil} kolom={['wilayah', 'kota', 'nama', 'nama_akun', 'sandi']} />
+        <TombolKirim proses="Mendaftarkan">Daftarkan Wilayah</TombolKirim>
+      </form>
+      <p className="mt-6 text-[15px] text-abu">
+        Penghuni atau warga?{' '}
+        <Link href="/daftar" className="font-semibold text-hutan transition-colors hover:text-rimba">
+          Daftar akun warga
+        </Link>
+      </p>
+    </>
+  );
+}
