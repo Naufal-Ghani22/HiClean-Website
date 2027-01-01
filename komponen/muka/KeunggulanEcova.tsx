@@ -36,3 +36,18 @@ export function KeunggulanEcova() {
           </p>
         </div>
 
+        <div className="mt-14 grid gap-x-12 gap-y-10 border-t border-garis pt-10 md:grid-cols-2">
+          {KEUNGGULAN.map((k) => (
+            <article key={k.no} className="grid grid-cols-[auto_1fr] gap-5">
+              <span className="angka pt-1 text-[15px] text-hutan">{k.no}</span>
+              <div>
+                <h3 className="text-[22px] text-tinta">{k.judul}</h3>
+                <p className="mt-2 max-w-[48ch] text-[15px] leading-relaxed text-abu">{k.isi}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
