@@ -40,3 +40,19 @@ Model monetisasi ECOVA dirancang agar partisipasi warga tetap gratis sementara o
 
 ## 4. Alur Mode Contoh & Akun Demo
 
+Untuk keperluan presentasi, pengujian, dan penjurian tanpa perlu registrasi manual:
+
+- **Ruang Contoh (`/coba`)**: Setiap pengunjung dapat memilih peran dan mencoba simulasi lingkungan lengkap dengan bilah pengatur waktu (`BilahContoh.tsx`) untuk memajukan simulasi dari hari sebelum jemput ke hari penjemputan.
+- **Akun Demo di `/masuk`** (tersedia tombol pengisi otomatis di `FormMasuk.tsx`):
+  - **Warga**: `juri.warga` / `hiclean2027`
+  - **Mitra Pengumpul**: `juri.pengepul` / `hiclean2027`
+  - **Pengelola Wilayah**: `juri.pengelola` / `hiclean2027`
+
+---
+
+## 5. Kebutuhan Non-Fungsional & Keamanan
+
+1. **Integritas Waktu & Transaksi**: Jam tiba dicatat server dan tidak dapat dimundurkan; total nota divalidasi di level database terhadap rincian berat × harga; nota terkunci setelah kunjungan wilayah selesai.
+2. **Isolasi Data (Privacy)**: Kebijakan Row Level Security (RLS) memastikan warga hanya dapat melihat nota miliknya sendiri.
+3. **Keamanan Autentikasi**: Kata sandi di-hash dengan `scrypt` + salt; token sesi disimpan sebagai hash `SHA-256` dalam cookie `httpOnly`; percobaan masuk dibatasi maksimal 8 kali dalam 15 menit per akun.
+4. **Aksesibilitas & Responsif**: Mendukung layar desktop maupun ponsel (`360px`–`1920px`), dengan navigasi bawah khusus mobile (`Navigasi.tsx`).
