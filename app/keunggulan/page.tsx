@@ -97,3 +97,41 @@ export default function HalamanKeunggulan() {
             </div>
 
             <div className="mt-12 grid gap-6 md:grid-cols-2">
+              {PILAR.map((p) => (
+                <article key={p.no} className="flex flex-col justify-between rounded-[20px] border border-garis bg-white p-7 sm:p-8">
+                  <div>
+                    <span className="angka text-[14px] text-hutan">{p.no}</span>
+                    <h3 className="mt-3 font-sans text-[22px] font-semibold tracking-tight text-tinta">{p.judul}</h3>
+                    <p className="mt-2.5 text-[15px] leading-relaxed text-abu">{p.isi}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
+          <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+            <div>
+              <h2 className="text-[clamp(28px,3.6vw,42px)]">
+                <span className="text-abu/45">Aturan jelas</span> dari hari pertama.
+              </h2>
+              <p className="mt-4 max-w-[44ch] text-[16px] leading-relaxed text-abu">
+                Baik untuk satu RT kecil maupun kawasan perumahan besar, sistem bekerja dengan standar transparansi yang sama.
+              </p>
+            </div>
+            <dl className="divide-y divide-garis border-y border-garis">
+              {JAMINAN.map((j) => (
+                <div key={j.label} className="grid gap-1 py-5 sm:grid-cols-[180px_1fr] sm:gap-6">
+                  <dt className="text-[15px] font-bold text-hutan">{j.label}</dt>
+                  <dd className="text-[15px] leading-relaxed text-abu">{j.nilai}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      </main>
+      <KakiPerusahaan />
+    </>
+  );
+}
