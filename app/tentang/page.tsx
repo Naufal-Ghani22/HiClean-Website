@@ -62,3 +62,72 @@ export default function HalamanTentang() {
                 >
                   Daftar Akun
                 </Link>
+                <Link
+                  href="/mitra"
+                  className="inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-garis bg-[#f4f6fa] px-6 text-[14px] font-bold text-tinta transition-colors hover:bg-[#e9edf2]"
+                >
+                  <span>Kemitraan Wilayah</span>
+                  <ArrowUpRight weight="bold" size={15} />
+                </Link>
+              </div>
+            </div>
+
+            <div className="relative aspect-[4/3] w-full">
+              <Image
+                src={gedungEcova}
+                alt="Gedung operasional PT Ecova Lingkungan Nusantara"
+                fill
+                unoptimized
+                sizes="(min-width: 1024px) 580px, 100vw"
+                className="object-contain drop-shadow-[0_24px_40px_rgba(15,92,66,0.16)]"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="relative overflow-hidden bg-[#f4f6fa] px-5 py-20 sm:px-8 lg:py-24">
+          <img src="/gambar/hero-komunitas.jpg" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full object-cover opacity-[0.06] [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]" />
+          <div className="relative mx-auto max-w-[1200px]">
+            <h2 className="text-[clamp(28px,3.6vw,44px)]">Tiga prinsip kerja ECOVA</h2>
+            <div className="mt-10 divide-y divide-garis border-y border-garis">
+              {PRINSIP.map((p) => (
+                <article key={p.no} className="grid gap-4 py-8 md:grid-cols-[100px_1fr_1.3fr] md:items-baseline md:gap-8">
+                  <span className="angka text-[16px] text-hutan">{p.no}</span>
+                  <h3 className="font-sans text-[22px] font-semibold tracking-tight text-tinta">{p.judul}</h3>
+                  <p className="text-[16px] leading-relaxed text-abu">{p.isi}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="keamanan" className="scroll-mt-20 bg-hutan px-5 py-20 text-white sm:px-8 lg:py-24">
+          <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[1fr_1.25fr] lg:items-center">
+            <div>
+              <h2 className="text-[clamp(30px,4vw,46px)]">Dirancang aman dari lapisan basis data</h2>
+              <p className="mt-4 max-w-[44ch] text-[17px] text-white/80">
+                Kepercayaan warga dan pengelola wilayah bertumpu pada keaslian catatan. Karena itu pengamanan kami terpasang langsung di mesin basis data, bukan sekadar di tampilan.
+              </p>
+            </div>
+            <ul className="divide-y divide-white/15 border-y border-white/15">
+              {KEAMANAN.map((item, idx) => (
+                <li key={item} className="grid grid-cols-[44px_1fr] items-baseline gap-4 py-5 text-[15px] leading-relaxed text-white/90">
+                  <span className="angka leading-relaxed text-pucuk">0{idx + 1}</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="grid gap-12 rounded-[24px] border border-garis bg-[#f4f6fa] p-8 sm:p-12 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-14">
+              <div className="relative aspect-[4/3] w-full">
+                <Image
+                  src={pusatOperasional3d}
+                  alt="Maket 3D isometrik gedung pusat operasional ECOVA di Tulangan, Sidoarjo"
+                  fill
+                  unoptimized
+                  sizes="(min-width: 1024px) 600px, 100vw"
+                  className="scale-[1.22] object-contain drop-shadow-[0_28px_48px_rgba(15,92,66,0.18)]"
