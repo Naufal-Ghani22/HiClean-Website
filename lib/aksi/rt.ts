@@ -1,21 +1,17 @@
 'use server';
-import { randomInt } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { sistem, type Kueri } from '../db/index.ts';
-import { acakSandi } from '../sandi.ts';
+import { acakSandi, kodeAcak } from '../sandi.ts';
 import { pengguna, type Pengguna } from '../sesi.ts';
 import { siapkanKunjungan } from '../siapkan.ts';
 import { berikutnya, tambahHari, waktuWib } from '../waktu.ts';
 import { bentrok, beres, gagal, kerjakan, type Hasil } from './hasil.ts';
 import { hari, jam, nama, namaAkun, rupiahPerKg, salahPertama, sandi, uuid } from './periksa.ts';
 
-const HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const acakHuruf = (n: number) => Array.from({ length: n }, () => HURUF[randomInt(HURUF.length)]).join('');
-
 /** Kode gang mudah dieja: potongan nama gang ditambah empat huruf acak. */
 const buatKode = (namaGang: string) =>
-  (namaGang.replace(/^(gang|gg\.?)\s+/i, '').normalize('NFD').replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 7) || 'GANG') + acakHuruf(4);
+  (namaGang.replace(/^(gang|gg\.?)\s+/i, '').normalize('NFD').replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 7) || 'GANG') + kodeAcak(4);
 
 async function pastikanPengelola(): Promise<Pengguna | null> {
   const p = await pengguna();
@@ -145,7 +141,7 @@ export async function aturUlangSandi(profilId: string): Promise<Hasil<{ akun: st
   if (!uuid.safeParse(profilId).success) return gagal('Akun tidak ditemukan.');
   const p = await pastikanPengelola();
   if (!p) return gagal(HABIS);
-  const baru = `${acakHuruf(4)}-${acakHuruf(4)}`.toLowerCase();
+  const baru = `${kodeAcak(4)}-${kodeAcak(4)}`.toLowerCase();
   const hash = await acakSandi(baru);
   return sistem(async (q) => {
     const [b] = await q<{ nama_akun: string }>`update akun a set sandi_hash = ${hash} from profil w

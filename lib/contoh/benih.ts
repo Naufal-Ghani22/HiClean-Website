@@ -1,7 +1,8 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import type { Kueri } from '../db/index.ts';
 import type { Peran } from '../kunjungan.ts';
 import { subtotal } from '../angka.ts';
+import { kodeAcak } from '../sandi.ts';
 import { berikutnya, tambahHari, tanggalWib, waktuWib } from '../waktu.ts';
 
 /** Ruang contoh: satu RT rekaan dengan riwayat delapan minggu. Semua nama dan angkanya karangan. */
@@ -55,8 +56,6 @@ export interface HasilBenih {
   orang: Record<Peran, string>;
 }
 
-const akhiran = () => randomBytes(8).toString('base64').replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 4).padEnd(4, '7');
-
 /** Waktu mulai ruang contoh: sehari sebelum hari Rabu terdekat, pukul 16.00. */
 export function waktuMulai(asli: Date) {
   const rabu = berikutnya(tambahHari(tanggalWib(asli), 1), 3);
@@ -85,7 +84,7 @@ export async function tanamContoh(q: Kueri, asli = new Date()): Promise<HasilBen
   const gang = GANG.map((g, i) => {
     const id = randomUUID();
     const warga = Object.entries(g.warga).map(([no, nama]) => ({ no: Number(no), nama, id: orang('warga', nama, id, Number(no)) }));
-    return { ...g, id, urutan: i + 1, kode: `${g.singkat}${akhiran()}`, petugas: petugas[g.pengepul], warga };
+    return { ...g, id, urutan: i + 1, kode: `${g.singkat}${kodeAcak(4)}`, petugas: petugas[g.pengepul], warga };
   });
   const sari = gang[0]!.warga.find((w) => w.no === 7)!.id;
 

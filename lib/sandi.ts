@@ -1,4 +1,4 @@
-import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 
 const turunkan = promisify(scrypt) as (sandi: string, garam: Buffer, panjang: number) => Promise<Buffer>;
@@ -15,6 +15,10 @@ export async function cocokSandi(sandi: string, simpanan: string): Promise<boole
   const coba = await turunkan(sandi, Buffer.from(garam, 'hex'), 64);
   return asli.length === coba.length && timingSafeEqual(asli, coba);
 }
+
+/** Tanpa 0/O dan 1/I/L, karena kode gang dan sandi sementara sering dibacakan atau disalin dari kertas. */
+const HURUF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const kodeAcak = (panjang: number) => Array.from({ length: panjang }, () => HURUF[randomInt(HURUF.length)]).join('');
 
 /** Yang disimpan di basis data hanya sidik tokennya, jadi bocoran tabel sesi tidak bisa dipakai masuk. */
 export const buatToken = () => randomBytes(32).toString('base64url');

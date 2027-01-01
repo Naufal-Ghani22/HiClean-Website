@@ -46,7 +46,8 @@ export async function lompat(peran: Peran, tahap: string | null, tujuan?: string
   const t = TAHAP.find((x) => x === tahap) ?? null;
   await pindah(sahPeran(peran), t);
   revalidatePath('/', 'layout');
-  redirect(tujuan?.startsWith('/') && !tujuan.startsWith('//') ? tujuan : BERANDA[sahPeran(peran)]);
+  // Hanya alamat di dalam aplikasi: '//lain' dan '/\\lain' dibaca peramban sebagai situs luar.
+  redirect(tujuan && /^\/[a-z]/.test(tujuan) ? tujuan : BERANDA[sahPeran(peran)]);
 }
 
 export async function ulangiContoh() {

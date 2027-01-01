@@ -31,10 +31,10 @@ export default async function Poster({ params }: { params: Promise<{ id: string 
         <p className="font-rambu mt-[clamp(36px,9vw,84px)] text-[clamp(44px,12.4vw,104px)] leading-[0.98] font-extrabold tracking-[-0.03em]">Setiap {NAMA_HARI[gang.hari!]}, {jamIndo(gang.jam!)}</p>
         <p className="mt-6 max-w-[20ch] text-[clamp(20px,4vw,31px)] leading-snug text-white/90">{gang.pengepul} lewat menjemput barang bekas, berapa pun isinya.</p>
         {harga.length > 0 && <ul className="mt-10 grid grid-cols-2 gap-x-10 border-t-2 border-white/25 text-[clamp(16px,2.7vw,21px)]">{harga.slice(0, 8).map((x) => <li key={x.id} className="flex justify-between gap-3 border-b border-white/20 py-2.5"><span>{x.nama}</span><b>{rupiah(x.per_kg!)}</b></li>)}</ul>}
-        <div className="mt-auto flex items-center gap-[clamp(18px,4vw,36px)] rounded-[28px] bg-white p-[clamp(18px,4vw,34px)] text-tinta max-sm:mt-10 max-sm:flex-col max-sm:items-start">
+        <div className="mt-auto pt-10"><div className="flex items-center gap-[clamp(18px,4vw,36px)] rounded-[28px] bg-white p-[clamp(18px,4vw,34px)] text-tinta max-sm:flex-col max-sm:items-start">
           <div className="size-[190px] shrink-0 [&_svg]:size-full" role="img" aria-label="Kode QR pendaftaran" dangerouslySetInnerHTML={{ __html: qr }} />
           <div><p className="font-rambu text-[30px] leading-tight font-extrabold">Pindai untuk daftar</p><p className="mt-2 text-[18px] text-abu">Atau tulis kode gang ini:</p><p className="angka mt-3 text-[clamp(32px,6vw,46px)] tracking-[0.03em]">{gang.kode}</p><Logo className="mt-5 h-8" /></div>
-        </div>
+        </div></div>
       </article>
     </main>
   );

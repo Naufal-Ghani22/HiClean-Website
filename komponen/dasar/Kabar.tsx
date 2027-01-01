@@ -18,7 +18,7 @@ export function PenampungKabar({ children }: { children: ReactNode }) {
   return (
     <Konteks value={kabari}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-[calc(96px+env(safe-area-inset-bottom))] z-50 flex justify-center lg:bottom-8">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 top-[74px] z-50 flex justify-center lg:top-20">
         {isi && (
           <p key={isi.id} className={`animasi-timbul pointer-events-auto flex items-center gap-2.5 rounded-sedang px-5 py-3.5 font-semibold shadow-[0_12px_32px_rgb(10_30_22/0.28)] ${isi.baik ? 'bg-tinta text-white' : 'bg-bata text-white'}`}>
             {isi.baik ? <CheckCircle weight="fill" size={22} className="shrink-0 text-pucuk" /> : <WarningCircle weight="fill" size={22} className="shrink-0" />}
