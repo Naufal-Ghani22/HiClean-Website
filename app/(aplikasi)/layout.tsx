@@ -10,6 +10,12 @@ import { notaBelumDibuka } from '@/lib/data/warga';
 import { pengguna } from '@/lib/sesi';
 import { hariTanggal, jamIndo } from '@/lib/waktu';
 
+const LABEL_PERAN = {
+  warga: 'Penghuni / Warga',
+  pengepul: 'Mitra Pengumpul',
+  pengelola: 'Pengelola Wilayah',
+} as const;
+
 export default async function KerangkaAplikasi({ children }: { children: ReactNode }) {
   const p = await pengguna();
   if (!p) redirect('/masuk');
@@ -17,14 +23,14 @@ export default async function KerangkaAplikasi({ children }: { children: ReactNo
   const baru = p.peran === 'warga' ? await notaBelumDibuka(p) : 0;
   const h = await headers();
   const asal = `${h.get('x-forwarded-proto') ?? 'http'}://${h.get('host')}`;
+  const tempat = p.nama_gang ? `${p.nama_gang} No. ${p.no_rumah}` : p.nama_wilayah;
+  const inisial = p.nama
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((k) => k[0]?.toUpperCase() ?? '')
+    .join('');
+
   return (
     <PenampungKabar>
       {contoh && <BilahContoh {...contoh} peran={p.peran} jam={`${hariTanggal(p.hariIni)} | ${jamIndo(p.sekarang)}`} ruang={p.wilayah_id} asal={asal} />}
-      <div className="mx-auto flex min-h-dvh max-w-[1440px] flex-col lg:flex-row">
-        <Navigasi peran={p.peran} nama={p.nama} tempat={p.nama_gang ? `${p.nama_gang} No. ${p.no_rumah}` : p.nama_wilayah} notaBaru={baru} contoh={!!contoh} />
-        <main className="min-w-0 flex-1 px-5 pt-6 pb-32 sm:px-8 lg:px-12 lg:pt-10 lg:pb-16">{children}</main>
-      </div>
-      <Segarkan />
-    </PenampungKabar>
-  );
-}
+      <div className="flex min-h-dvh bg-[#f4f6fa]">
