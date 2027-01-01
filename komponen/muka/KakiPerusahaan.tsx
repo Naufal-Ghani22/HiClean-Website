@@ -54,3 +54,49 @@ export function KakiPerusahaan({ denganCta = true }: { denganCta?: boolean }) {
               <Link
                 href="/mitra"
                 className="inline-flex min-h-[48px] items-center rounded-full border border-hutan/25 bg-[#eef8f2] px-6 text-[14px] font-bold text-hutan transition-colors hover:bg-[#dff2e7]"
+              >
+                Kemitraan Wilayah
+              </Link>
+            </div>
+          </div>
+        )}
+
+        <div className={`grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] ${denganCta ? 'pt-14' : ''}`}>
+          <div>
+            <Logo className="h-11" />
+            <p className="mt-4 max-w-[32ch] text-[14px] leading-relaxed text-abu">
+              Infrastruktur penjemputan barang bekas terjadwal untuk rumah tangga, kawasan hunian, dan pemerintah daerah di Indonesia.
+            </p>
+            <p className="mt-4 text-[14px] text-abu">
+              <a href="mailto:halo@ecova.id" className="font-semibold text-tinta underline decoration-garis underline-offset-4 hover:text-hutan">
+                halo@ecova.id
+              </a>
+              <span className="mx-2 text-garis">·</span>
+              Indonesia
+            </p>
+          </div>
+
+          {KOLOM.map((k) => (
+            <div key={k.judul}>
+              <h3 className="font-sans text-[12px] font-bold tracking-wider text-abu uppercase">{k.judul}</h3>
+              <ul className="mt-4 grid gap-2.5">
+                {k.tautan.map((t) => (
+                  <li key={t.href}>
+                    <Link href={t.href} className="text-[14px] text-tinta/80 transition-colors hover:text-hutan">
+                      {t.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-garis pt-7 text-[13px] text-abu">
+          <p>© 2027 PT Ecova Lingkungan Nusantara</p>
+          <p>Seluruh hak cipta dilindungi.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
