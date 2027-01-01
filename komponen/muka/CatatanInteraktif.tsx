@@ -46,3 +46,43 @@ export function CatatanInteraktif() {
                   onClick={() => setPilih(i)}
                   aria-pressed={aktifItem}
                   className={`rounded-[16px] border px-4 py-4 text-left transition-all ${
+                    aktifItem
+                      ? 'border-[#0b1410] bg-white shadow-[0_10px_28px_-12px_rgba(11,20,16,0.18)] ring-1 ring-[#0b1410]'
+                      : 'border-garis bg-white/75 hover:bg-white'
+                  }`}
+                >
+                  <span className={`inline-block size-2 rounded-full ${DOT[m.status]}`} aria-hidden="true" />
+                  <b className="mt-3 block text-[14px] text-tinta">{tanggalPendek(tambahHari(rabu, (i - 8) * 7))}</b>
+                  <span className={`block text-[12px] ${m.status === 'tidak' ? 'font-bold text-bata' : 'text-abu'}`}>{m.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 grid gap-4 rounded-[16px] border border-garis bg-white px-6 py-4 sm:grid-cols-5 sm:items-center" aria-live="polite">
+            <div>
+              <span className="block text-[12px] text-abu">Tanggal kunjungan</span>
+              <b className="text-[15px] text-tinta">{tgl}</b>
+            </div>
+            <div>
+              <span className="block text-[12px] text-abu">Status SLA</span>
+              <b className={`text-[15px] ${aktif.status === 'tidak' ? 'text-bata' : 'text-tinta'}`}>{aktif.label}</b>
+            </div>
+            <div>
+              <span className="block text-[12px] text-abu">Petugas bertugas</span>
+              <b className="text-[15px] text-tinta">{aktif.petugas}</b>
+            </div>
+            <div>
+              <span className="block text-[12px] text-abu">Timestamp server</span>
+              <b className="angka text-[15px] text-tinta">{aktif.tiba}</b>
+            </div>
+            <div>
+              <span className="block text-[12px] text-abu">Nilai transaksi ({aktif.rumah})</span>
+              <b className="angka text-[16px] text-hutan">{rupiah(aktif.total)}</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
