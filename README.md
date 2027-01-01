@@ -45,6 +45,8 @@ Nama orang, harga, dan berat di ruang contoh adalah karangan.
 Perlu Node.js 22 atau yang lebih baru.
 
 ```bash
+git clone https://github.com/Naufal-Ghani22/HiClean-Website.git
+cd HiClean-Website
 npm install
 npm run dev
 ```
@@ -114,6 +116,10 @@ Tabel `percobaan_masuk` berdiri sendiri dan dipakai untuk membatasi percobaan ma
 - Jam tiba dicatat oleh server dan tidak bisa dimundurkan. Total nota yang tidak sama dengan rinciannya ditolak basis data, dan nota terkunci setelah gang ditutup.
 - Kata sandi disimpan sebagai hash scrypt dengan garam. Token sesi disimpan sebagai hash SHA-256 dan dikirim lewat kuki `httpOnly`.
 - Percobaan masuk yang gagal dibatasi delapan kali dalam 15 menit untuk setiap akun.
+
+## Ikut mengerjakan
+
+Alur kerja tim, letak berkas, dan daftar yang belum selesai ada di [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Penggunaan AI
 
