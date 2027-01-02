@@ -4,18 +4,27 @@ import { subtotal } from '../angka.ts';
 import { nomorNota } from '../contoh/benih.ts';
 import { hargaPengepul } from '../data/umum.ts';
 import { sistem } from '../db/index.ts';
+import { jarakMeter, sebutJarak } from '../jarak.ts';
 import { pengguna } from '../sesi.ts';
 import { beres, gagal, kerjakan, Tolak, type Hasil } from './hasil.ts';
-import { nama, noRumah, rupiahPerKg, salahPertama, uuid } from './periksa.ts';
+import { alasan, nama, noRumah, rupiahPerKg, salahPertama, titik, uuid } from './periksa.ts';
 
-export async function tiba(kunjunganId: string, lokasi?: { lat?: number; lng?: number }): Promise<Hasil> {
+/**
+ * Jam tiba selalu jam server. Kalau pengelola sudah menyimpan titik gang dan petugas mengizinkan lokasi,
+ * jaraknya ikut dicatat. Koordinat petugas sendiri tidak disimpan.
+ */
+export async function tiba(kunjunganId: string, lokasi?: { lat: number; lng: number }): Promise<Hasil> {
   if (!uuid.safeParse(kunjunganId).success) return gagal('Jadwal ini tidak ditemukan.');
-  const adaLokasi = typeof lokasi?.lat === 'number' && typeof lokasi?.lng === 'number';
+  const t = titik.safeParse(lokasi);
   return kerjakan('pengepul', async (q, p) => {
-    const ada = await q`update kunjungan set tiba_pada = ${p.sekarang}, berhalangan_pada = null
+    const [g] = t.success
+      ? await q<{ lat: number | null; lng: number | null }>`select g.lat, g.lng from kunjungan k join gang g on g.id = k.gang_id where k.id = ${kunjunganId}`
+      : [];
+    const jarak = t.success && g?.lat != null && g.lng != null ? jarakMeter(t.data, { lat: g.lat, lng: g.lng }) : null;
+    const ada = await q`update kunjungan set tiba_pada = ${p.sekarang}, tiba_jarak_m = ${jarak}, berhalangan_pada = null, alasan = ''
       where id = ${kunjunganId} and tanggal = ${p.hariIni}::date and tiba_pada is null returning id`;
     if (!ada.length) return gagal('Tombol tiba hanya bisa dipakai pada hari jemputnya.');
-    return beres(adaLokasi ? 'Kedatangan tercatat (lokasi terverifikasi)' : 'Kedatangan tercatat');
+    return beres(jarak === null ? 'Kedatangan tercatat' : `Kedatangan tercatat, ${sebutJarak(jarak)} dari titik gang`);
   });
 }
 
@@ -27,14 +36,46 @@ export async function selesaiGang(kunjunganId: string): Promise<Hasil> {
   });
 }
 
-/** Memberi tahu pengelola lebih awal supaya pengganti sempat ditunjuk. */
-export async function berhalangan(kunjunganId: string, ya: boolean): Promise<Hasil> {
-  if (!uuid.safeParse(kunjunganId).success) return gagal('Jadwal ini tidak ditemukan.');
+const isianKunjungan = z.array(uuid).min(1).max(20);
+
+/** Petugas memastikan berangkat. Warga dan pengelola langsung melihatnya. */
+export async function pastikanDatang(kunjungan: string[]): Promise<Hasil> {
+  const d = isianKunjungan.safeParse(kunjungan);
+  if (!d.success) return gagal('Jadwal ini tidak ditemukan.');
   return kerjakan('pengepul', async (q, p) => {
-    const ada = await q`update kunjungan set berhalangan_pada = ${ya ? p.sekarang : null}
-      where id = ${kunjunganId} and tiba_pada is null and tanggal >= ${p.hariIni}::date returning id`;
-    if (!ada.length) return gagal('Kunjungan ini sudah berjalan.');
-    return beres(ya ? 'Pengelola RT sudah diberi tahu' : 'Kamu kembali bertugas');
+    const ada = await q`update kunjungan set konfirmasi_pada = ${p.sekarang}, berhalangan_pada = null, alasan = ''
+      where id = any(${`{${d.data.join(',')}}`}::uuid[]) and tiba_pada is null and tanggal >= ${p.hariIni}::date returning id`;
+    return ada.length ? beres('Tercatat, warga tahu kamu datang') : gagal('Kunjungan ini sudah berjalan.');
+  });
+}
+
+/** Memberi tahu pengelola lebih awal supaya pengganti sempat ditunjuk. */
+export async function berhalangan(kunjungan: string[], sebab: string): Promise<Hasil> {
+  const d = z.object({ kunjungan: isianKunjungan, sebab: alasan }).safeParse({ kunjungan, sebab });
+  if (!d.success) return { ok: false, ...salahPertama(d.error) };
+  return kerjakan('pengepul', async (q, p) => {
+    const ada = await q`update kunjungan set berhalangan_pada = ${p.sekarang}, konfirmasi_pada = null, alasan = ${d.data.sebab}
+      where id = any(${`{${d.data.kunjungan.join(',')}}`}::uuid[]) and tiba_pada is null and tanggal >= ${p.hariIni}::date returning id`;
+    return ada.length ? beres('Pengelola sudah diberi tahu') : gagal('Kunjungan ini sudah berjalan.');
+  });
+}
+
+/** Rumah yang sudah menandai tetapi tidak jadi dijemput. Warganya dan pengelola melihat alasannya. */
+export async function lewatiRumah(kunjunganId: string, wargaId: string, sebab: string): Promise<Hasil> {
+  const d = z.object({ k: uuid, w: uuid, sebab: alasan }).safeParse({ k: kunjunganId, w: wargaId, sebab });
+  if (!d.success) return { ok: false, ...salahPertama(d.error) };
+  return kerjakan('pengepul', async (q, p) => {
+    await q`insert into lewat (kunjungan_id, warga_id, alasan, dibuat) values (${d.data.k}, ${d.data.w}, ${d.data.sebab}, ${p.sekarang})
+      on conflict (kunjungan_id, warga_id) do update set alasan = excluded.alasan, dibuat = excluded.dibuat`;
+    return beres('Rumah dilewati, alasannya tercatat');
+  });
+}
+
+export async function batalLewati(kunjunganId: string, wargaId: string): Promise<Hasil> {
+  if (!uuid.safeParse(kunjunganId).success || !uuid.safeParse(wargaId).success) return gagal('Rumah ini tidak ditemukan.');
+  return kerjakan('pengepul', async (q) => {
+    const ada = await q`delete from lewat where kunjungan_id = ${kunjunganId} and warga_id = ${wargaId} returning id`;
+    return ada.length ? beres('Rumah kembali ke antrean') : gagal('Gang ini sudah ditutup.');
   });
 }
 
