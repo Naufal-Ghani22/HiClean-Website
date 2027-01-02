@@ -1,24 +1,20 @@
-import { CaretLeft } from '@phosphor-icons/react/dist/ssr';
+import { CaretLeft, CaretRight } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+/** Judul halaman menjawab pertanyaan utama pembukanya. Keterangan hanya dipakai kalau judulnya belum cukup. */
 export function KepalaHalaman({ judul, keterangan, kembali, children }: { judul: ReactNode; keterangan?: ReactNode; kembali?: { ke: string; nama: string }; children?: ReactNode }) {
   return (
-    <header className="mb-3 lg:mb-4">
+    <header className="mb-6 lg:mb-8">
       {kembali && (
-        <Link
-          href={kembali.ke}
-          className="mb-4 inline-flex h-9 items-center gap-1.5 rounded-full border border-[#bbf7d0] bg-white px-3.5 text-[13px] font-bold text-[#168f4d] shadow-2xs transition-colors hover:bg-[#eef8f2]"
-        >
-          <CaretLeft weight="bold" size={15} />
-          <span>Kembali ke {kembali.nama}</span>
+        <Link href={kembali.ke} className="-ml-2 mb-2 inline-flex min-h-11 items-center gap-1.5 rounded-full pr-4 pl-2 text-[15px] font-bold text-hutan hover:bg-embun">
+          <CaretLeft weight="bold" size={18} />{kembali.nama}
         </Link>
       )}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div>
-          <p className="text-[11px] font-bold tracking-wider text-hutan uppercase">ECOVA Operasional</p>
-          <h1 className="mt-1 font-sans text-[clamp(28px,3.6vw,38px)] font-semibold tracking-tight text-tinta">{judul}</h1>
-          {keterangan && <p className="mt-1.5 max-w-[60ch] text-[15px] text-abu">{keterangan}</p>}
+        <div className="min-w-0">
+          <h1 className="text-[clamp(30px,4.4vw,42px)]">{judul}</h1>
+          {keterangan && <p className="mt-2 max-w-[56ch] text-[17px] text-abu">{keterangan}</p>}
         </div>
         {children}
       </div>
@@ -26,13 +22,27 @@ export function KepalaHalaman({ judul, keterangan, kembali, children }: { judul:
   );
 }
 
+/** Judul bagian dengan satu tautan atau tombol di kanannya. */
+export function Bagian({ judul, aksi, children, className = '' }: { judul: string; aksi?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={className}>
+      <div className="mb-3 flex min-h-11 items-center justify-between gap-4"><h2 className="text-[21px]">{judul}</h2>{aksi}</div>
+      {children}
+    </section>
+  );
+}
+
+export function TautanBagian({ ke, children }: { ke: string; children: ReactNode }) {
+  return <Link href={ke} className="inline-flex min-h-11 items-center gap-1 text-[15px] font-bold whitespace-nowrap text-hutan hover:underline">{children}<CaretRight weight="bold" size={15} /></Link>;
+}
+
 /** Layar kosong selalu menjelaskan apa yang akan muncul di sini dan langkah berikutnya. */
 export function Kosong({ ikon, judul, children }: { ikon: ReactNode; judul: string; children?: ReactNode }) {
   return (
-    <div className="rounded-[16px] border border-garis bg-white px-6 py-12 text-center shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
-      <span className="mx-auto mb-5 grid size-14 place-items-center rounded-[14px] bg-[#eef8f2] text-hutan">{ikon}</span>
-      <h2 className="font-sans text-[20px] font-semibold text-tinta">{judul}</h2>
-      {children && <div className="mx-auto mt-2 max-w-[44ch] text-[14px] text-abu">{children}</div>}
+    <div className="rounded-besar bg-white px-6 py-14 text-center">
+      <span className="mx-auto mb-5 grid size-16 place-items-center rounded-sedang bg-embun text-hutan">{ikon}</span>
+      <h2 className="text-[23px]">{judul}</h2>
+      {children && <div className="mx-auto mt-2 max-w-[44ch] text-abu">{children}</div>}
     </div>
   );
 }

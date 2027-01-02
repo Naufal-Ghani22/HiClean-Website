@@ -1,112 +1,40 @@
 'use client';
-import { CheckCircle, PaperPlaneTilt } from '@phosphor-icons/react';
-import { useState, type FormEvent } from 'react';
-import { ISIAN, tombol } from '../dasar/gaya';
+import { CheckCircle } from '@phosphor-icons/react';
+import Link from 'next/link';
+import { useActionState, useState } from 'react';
+import { ajukanKerjaSama } from '@/lib/aksi/masuk';
+import { ISIAN, KARTU, tombol } from '../dasar/gaya';
+import { Isian, PesanGagal, TombolKirim } from '../dasar/Isian';
 
-type Segmen = 'kawasan' | 'pemda' | 'offtaker';
+export type Segmen = 'kawasan' | 'pemda' | 'offtaker';
+const SEGMEN: [Segmen, string][] = [['kawasan', 'Kawasan'], ['pemda', 'Pemda'], ['offtaker', 'Offtaker']];
 
-/** Formulir pengajuan demo dan kemitraan B2B/B2G Hi-Clean. */
-export function FormMitra({ awalSegmen = 'kawasan' }: { awalSegmen?: Segmen }) {
-  const [nama, setNama] = useState('');
-  const [instansi, setInstansi] = useState('');
-  const [segmen, setSegmen] = useState<Segmen>(awalSegmen);
-  const [email, setEmail] = useState('');
-  const [whatsapp, setWhatsapp] = useState('');
-  const [catatan, setCatatan] = useState('');
-  const [terkirim, setTerkirim] = useState(false);
-
-  const kirim = (e: FormEvent) => {
-    e.preventDefault();
-    if (!nama.trim() || !instansi.trim() || !email.trim()) return;
-    setTerkirim(true);
-  };
-
-  if (terkirim) {
+export function FormMitra({ awal }: { awal: Segmen }) {
+  const [hasil, kirim] = useActionState(ajukanKerjaSama, null);
+  const [isi, setIsi] = useState({ nama: '', instansi: '', kontak: '' });
+  const ubah = (k: keyof typeof isi) => ({ value: isi[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setIsi((s) => ({ ...s, [k]: e.target.value })) });
+  if (hasil?.ok) {
     return (
-      <div className="rounded-besar border border-daun/30 bg-embun p-8 text-tinta">
-        <CheckCircle weight="fill" size={36} className="text-hutan" />
-        <h3 className="mt-4 text-[26px]">Permintaan demo dicatat</h3>
-        <p className="mt-2 text-[16px] leading-relaxed text-abu">
-          Terima kasih, <b>{nama}</b> dari <b>{instansi}</b>. Tim kemitraan kami akan menghubungi Anda melalui <b>{email}</b> dalam 1×24 jam kerja untuk menjadwalkan sesi demo.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a
-            href={`mailto:halo@ecova.id?subject=${encodeURIComponent(`[Kemitraan ${segmen.toUpperCase()}] ${instansi}`)}&body=${encodeURIComponent(`Nama: ${nama}\nInstansi: ${instansi}\nWhatsApp: ${whatsapp}\n\n${catatan}`)}`}
-            className={tombol('utama', 'sedang')}
-          >
-            Kirim Salinan via Email
-          </a>
-          <button
-            type="button"
-            onClick={() => {
-              setTerkirim(false);
-              setNama('');
-              setInstansi('');
-              setEmail('');
-              setWhatsapp('');
-              setCatatan('');
-            }}
-            className={tombol('polos', 'sedang')}
-          >
-            Ajukan permohonan lain
-          </button>
-        </div>
+      <div role="status" className={`${KARTU} p-8 sm:p-10`}>
+        <CheckCircle weight="fill" size={52} className="animasi-cap text-daun" />
+        <h2 className="mt-5 text-[30px]">Permintaanmu tersimpan</h2>
+        <p className="mt-2 text-[17px] text-abu">Kami menghubungi {isi.nama} lewat {isi.kontak}. Sambil menunggu, kamu bisa melihat aplikasinya.</p>
+        <Link href="/coba" className={tombol('utama', 'besar', 'mt-7')}>Buka ruang contoh</Link>
       </div>
     );
   }
-
   return (
-    <form onSubmit={kirim} className="grid gap-5 rounded-besar border border-garis bg-white p-7 shadow-[0_20px_50px_-24px_rgb(18_36_29/0.12)] sm:p-9">
-      <div>
-        <h2 className="text-[26px]">Jadwalkan Demo &amp; Kemitraan</h2>
-        <p className="mt-1 text-[15px] text-abu">Isi detail singkat instansi Anda. Kami siapkan sesi demo khusus sesuai skala wilayah.</p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="grid gap-1.5 text-[14px] font-bold">
-          Nama lengkap
-          <input required value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Contoh: Budi Santoso" className={ISIAN} />
-        </label>
-        <label className="grid gap-1.5 text-[14px] font-bold">
-          Instansi / Kawasan / DLH
-          <input required value={instansi} onChange={(e) => setInstansi(e.target.value)} placeholder="Contoh: Pengelola Rungkut Asri" className={ISIAN} />
-        </label>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="grid gap-1.5 text-[14px] font-bold">
-          Segmen kemitraan
-          <select value={segmen} onChange={(e) => setSegmen(e.target.value as Segmen)} className={ISIAN}>
-            <option value="kawasan">Pengelola Kawasan / Properti (B2B)</option>
-            <option value="pemda">Pemerintah Daerah / DLH / Kelurahan (B2G)</option>
-            <option value="offtaker">Mitra Offtaker / Industri Daur Ulang</option>
-          </select>
-        </label>
-        <label className="grid gap-1.5 text-[14px] font-bold">
-          Email kerja
-          <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@instansi.id" className={ISIAN} />
-        </label>
-      </div>
-
-      <label className="grid gap-1.5 text-[14px] font-bold">
-        Nomor WhatsApp (opsional)
-        <input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="0812-xxxx-xxxx" className={ISIAN} />
-      </label>
-
-      <label className="grid gap-1.5 text-[14px] font-bold">
-        Kebutuhan atau jumlah unit/RT perkiraan
-        <textarea
-          rows={3}
-          value={catatan}
-          onChange={(e) => setCatatan(e.target.value)}
-          placeholder="Ceritakan singkat wilayah atau target pengelolaan sampah yang ingin dicapai..."
-          className={`${ISIAN} py-3`}
-        />
-      </label>
-
-      <button type="submit" className={tombol('utama', 'besar', 'w-full')}>
-        <PaperPlaneTilt weight="fill" size={20} /> Kirim Permintaan Demo
-      </button>
+    <form action={kirim} className={`${KARTU} grid gap-5 p-6 sm:p-9`}>
+      <fieldset>
+        <legend className="mb-1.5 font-bold">Kamu mewakili</legend>
+        <div className="grid grid-cols-3 gap-2">{SEGMEN.map(([id, n]) => <label key={id} className="grid min-h-13 cursor-pointer place-items-center rounded-kecil bg-latar px-2 font-bold transition-colors hover:bg-embun has-checked:bg-hutan has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-daun"><input type="radio" name="segmen" value={id} defaultChecked={id === awal} className="sr-only" />{n}</label>)}</div>
+      </fieldset>
+      <Isian label="Nama" name="nama" autoComplete="name" hasil={hasil} required {...ubah('nama')} />
+      <Isian label="Kawasan atau instansi" name="instansi" autoComplete="organization" hasil={hasil} required {...ubah('instansi')} />
+      <Isian label="Nomor WA atau email" name="kontak" hasil={hasil} required {...ubah('kontak')} />
+      <label className="block"><span className="mb-1.5 block font-bold">Kebutuhanmu <span className="font-medium text-abu">(boleh kosong)</span></span><textarea name="kebutuhan" rows={3} maxLength={400} placeholder="Ada 8 klaster dengan 600 rumah" className={`${ISIAN} py-3.5`} /></label>
+      <PesanGagal hasil={hasil} kolom={['nama', 'instansi', 'kontak']} />
+      <TombolKirim proses="Mengirim">Kirim permintaan</TombolKirim>
     </form>
   );
 }

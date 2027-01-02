@@ -1,52 +1,17 @@
 import type { Metadata } from 'next';
-import { BilahAtas } from '@/komponen/muka/BilahAtas';
-import { KakiPerusahaan } from '@/komponen/muka/KakiPerusahaan';
+import { HalamanTeks } from '@/komponen/muka/HalamanTeks';
 
-export const metadata: Metadata = {
-  title: 'Kebijakan Privasi',
-  description: 'Kebijakan privasi dan perlindungan data pengguna PT Ecova Lingkungan Nusantara.',
-};
+export const metadata: Metadata = { title: 'Privasi', description: 'Data apa saja yang disimpan ECOVA dan siapa yang bisa melihatnya.' };
 
-const PASAL = [
-  {
-    judul: '1. Data yang Kami Kumpulkan',
-    isi: 'Kami mengumpulkan data minimal yang diperlukan untuk mengoperasikan jadwal penjemputan: nama akun, nomor rumah dan gang, catatan penandaan barang, serta rincian nota penimbangan (jenis material, berat, dan nilai rupiah).',
-  },
-  {
-    judul: '2. Pembatasan Akses Per Akun',
-    isi: 'Setiap akun memiliki batasan akses yang ketat. Warga hanya dapat melihat nota dan riwayat rumahnya sendiri; tetangga hanya melihat jumlah rumah yang ikut menandai pada hari jemput.',
-  },
-  {
-    judul: '3. Keamanan Kata Sandi & Sesi Masuk',
-    isi: 'Kata sandi dan sesi masuk dilindungi dengan enkripsi acak serta pembatasan percobaan masuk yang gagal untuk mencegah penyalahgunaan akun.',
-  },
-  {
-    judul: '4. Hak Pengguna & Kontak Privasi',
-    isi: 'Anda dapat memperbarui informasi akun atau meminta penghapusan data pribadi dengan menghubungi tim privasi kami di halo@ecova.id.',
-  },
+const BAGIAN: [string, string][] = [
+  ['Yang kami simpan', 'Nama panggilan, nomor rumah, gang, tanda barang, dan isi nota: jenis, berat, harga, dan jumlah uangnya. Patokan rumah hanya disimpan kalau kamu menulisnya.'],
+  ['Siapa yang bisa melihat', 'Notamu terbaca olehmu, pengepul yang menimbang, dan pengelola RT. Tetangga tidak bisa melihat barang atau uangmu.'],
+  ['Lokasi', 'Lokasi petugas dipakai sekali saat menekan tiba untuk menghitung jarak ke titik gang. Yang disimpan jaraknya saja. Lokasi warga tidak pernah diminta.'],
+  ['Suara dan foto', 'Suaramu diubah menjadi tulisan oleh peramban dan tidak kami simpan. Foto barang dipakai sekali untuk menebak jenisnya, lalu dibuang.'],
+  ['Kata sandi', 'Sandi disimpan dalam bentuk acak yang tidak bisa dibaca balik. Setelah beberapa kali salah, percobaan masuk ditahan 15 menit.'],
+  ['Menghapus akun', 'Minta pengelola RT mengeluarkanmu dari gang. Kamu tidak bisa masuk lagi, dan nota lamamu tetap disimpan sebagai catatan gang.'],
 ];
 
-export default function HalamanPrivasi() {
-  return (
-    <>
-      <BilahAtas />
-      <main className="bg-white px-5 py-16 sm:px-8 lg:py-24">
-        <div className="mx-auto max-w-[820px]">
-          <p className="text-[13px] font-bold tracking-wider text-hutan uppercase">Legal &amp; Privasi</p>
-          <h1 className="mt-2 text-[clamp(32px,4.5vw,52px)]">Kebijakan Privasi</h1>
-          <p className="mt-3 text-[15px] text-abu">Pembaruan terakhir: 1 Januari 2027 — PT Ecova Lingkungan Nusantara</p>
-
-          <div className="mt-10 grid gap-8 border-t border-garis pt-10">
-            {PASAL.map((p) => (
-              <section key={p.judul}>
-                <h2 className="text-[22px]">{p.judul}</h2>
-                <p className="mt-2.5 text-[16px] leading-relaxed text-abu">{p.isi}</p>
-              </section>
-            ))}
-          </div>
-        </div>
-      </main>
-      <KakiPerusahaan denganCta={false} />
-    </>
-  );
+export default function Privasi() {
+  return <HalamanTeks judul="Privasi" pembaruan="2 Januari 2027" bagian={BAGIAN} />;
 }

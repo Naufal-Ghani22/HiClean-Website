@@ -16,13 +16,13 @@ export function Logo({ putih = false, className = 'h-10' }: { putih?: boolean; c
     <span className={`inline-flex items-center gap-3 select-none ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- Ikon logo */}
       <img
-        src="/logo-ecova.png"
+        src="/logo-ecova.svg"
         alt=""
         aria-hidden="true"
         className={`h-full w-auto ${putih ? 'brightness-0 invert' : ''}`}
       />
       <span
-        className={`font-rambu text-[1.6em] leading-none font-black tracking-[-0.03em] ${
+        className={`font-rambu pt-[0.16em] text-[1.6em] leading-none font-black tracking-[-0.03em] ${
           putih ? 'text-white' : 'text-hutan'
         }`}
       >

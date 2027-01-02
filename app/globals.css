@@ -27,6 +27,12 @@
   --ease-rem: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Gradasi hijau merek. Ujung terangnya tetap cukup gelap untuk teks putih (kontras 4,9 banding 1). */
+:root {
+  --gradasi-hutan: linear-gradient(118deg, #0a3d2c 0%, #0f5c42 46%, #12733f 100%);
+  --gradasi-rute: linear-gradient(90deg, #0f5c42, #1fb25a 62%, #7fe3a4);
+}
+
 @layer base {
   /* Kolom grid yang tidak ditulis ikut menyempit, jadi teks panjang tidak mendorong halaman melebar di HP kecil. */
   *, ::before, ::after { grid-auto-columns: minmax(0, 1fr); }
@@ -52,6 +58,32 @@
   background: var(--color-hutan); color: #fff; font-family: var(--font-rambu); font-weight: 800; letter-spacing: -0.005em; line-height: 1;
   border-radius: 0.5em; padding: 0.82em 0.95em 0.66em; outline: 0.1em solid #fff; outline-offset: -0.26em;
 }
+@utility gradasi-hutan { background: var(--gradasi-hutan); }
+@utility gradasi-rute { background: var(--gradasi-rute); }
+
+/* Tombol utama: gradasinya dua kali lebar tombol, jadi saat disentuh kursor warnanya bergeser ke ujung terang. */
+@utility gradasi-tombol {
+  background: linear-gradient(100deg, #0a3d2c 0%, #0f5c42 38%, #14804b 100%) 0 0 / 190% 100%;
+  @media (hover: hover) { &:hover:not(:disabled) { background-position: 100% 0; } }
+}
+
+/* Panah di dalam tautan maju sedikit saat tautannya disentuh. */
+@utility maju { transition: transform 0.18s var(--ease-rem); @media (hover: hover) { :is(a, button):hover > &, .group:hover & { transform: translateX(4px); } } }
+
+/* Baris atau kartu yang bisa dibuka: terangkat sedikit, tertekan saat diketuk. */
+@utility angkat {
+  transition: transform 0.18s var(--ease-rem), box-shadow 0.18s var(--ease-rem), background-color 0.15s;
+  @media (hover: hover) { &:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgb(10 61 44 / 0.45); } }
+  &:active { transform: scale(0.985); box-shadow: none; }
+}
+
+/* Batang yang panjangnya diatur lewat --isi (0 sampai 1). Digerakkan dengan transform supaya tata letak tidak dihitung ulang. */
+@utility batang {
+  position: relative; display: block; overflow: hidden; border-radius: 99px; background: var(--color-embun);
+  &::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--gradasi-rute); transform: translateX(calc((var(--isi, 0) - 1) * 100%)); transition: transform 0.7s var(--ease-rem); }
+  @starting-style { &::before { transform: translateX(-100%); } }
+}
+
 /* Versi untuk latar hijau. */
 @utility plang-terang { background: #fff; color: var(--color-hutan); outline-color: var(--color-hutan); }
 
@@ -94,6 +126,23 @@
   }
 }
 
+/* Angka bergulir seperti penunjuk timbangan. Kolom digitnya ada di ::before, jadi pembaca layar hanya menemui angka aslinya. */
+@layer components {
+  .gulung { display: inline-flex; overflow: hidden; height: 1em; line-height: 1; vertical-align: baseline; }
+  .gulung i { font-style: normal; display: inline-block; height: 1em; }
+  .gulung i[data-d]::before { content: '0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9'; white-space: pre; display: block; line-height: 1; transform: translateY(calc(var(--d) * -1em)); transition: transform 0.42s var(--ease-rem); }
+  .gulung i[data-t]::before { content: attr(data-t); }
+}
+
+/* Ukuran tulisan besar: semua ukuran ikut naik bersama, jadi tata letaknya tetap utuh. */
+html.huruf-besar :is(main, dialog.lembar) { zoom: 1.14; }
+
+@keyframes cap { 0% { opacity: 0; transform: scale(1.7) rotate(-14deg); } 60% { opacity: 1; transform: scale(0.94) rotate(2deg); } 100% { transform: none; } }
+@utility animasi-cap { animation: cap 0.42s var(--ease-rem) backwards; }
+@keyframes baris { from { opacity: 0; transform: translateX(-8px); } }
+@utility animasi-baris { animation: baris 0.24s var(--ease-rem) backwards; }
+@keyframes memudar { from { opacity: 0; } }
+@utility animasi-halaman { animation: memudar 0.22s ease-out backwards; }
 @keyframes timbul { from { opacity: 0; transform: translateY(10px); } }
 @keyframes cetak { from { clip-path: inset(0 0 100% 0); transform: translateY(-12px); } to { clip-path: inset(0 0 0 0); } }
 @utility animasi-timbul { animation: timbul 0.4s var(--ease-rem) backwards; }
@@ -111,45 +160,36 @@
   .tanpa-cetak { display: none !important; }
 }
 
-body.mode-mudah {
-  font-size: 18px;
+/* Garis bawah tautan menu yang ditarik dari kiri saat disorot. */
+@utility bergaris {
+  background: var(--gradasi-rute) left bottom / 0 3px no-repeat;
+  transition: background-size 0.22s var(--ease-rem), color 0.15s;
+  &:hover, &[aria-current] { background-size: 100% 3px; }
 }
-body.mode-mudah button,
-body.mode-mudah a {
-  min-height: 44px;
+/* Mobil di kaki halaman maju mengikuti gulungan. Tanpa dukungan peramban, mobilnya berhenti di tempat. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes lewat { from { translate: -30% 0; } to { translate: min(72vw, 940px) 0; } }
+    .pickup-lewat { animation: lewat linear both; animation-timeline: view(); animation-range: entry 0% cover 78%; }
+  }
 }
-
-body.ukuran-kecil main { font-size: 13px; }
-body.ukuran-kecil main h1 { font-size: 1.35rem !important; line-height: 1.3 !important; }
-body.ukuran-kecil main h2 { font-size: 0.92rem !important; line-height: 1.35 !important; }
-body.ukuran-kecil main h3 { font-size: 0.85rem !important; }
-body.ukuran-kecil main p,
-body.ukuran-kecil main label,
-body.ukuran-kecil main input,
-body.ukuran-kecil main button,
-body.ukuran-kecil main a,
-body.ukuran-kecil main li { font-size: 12px !important; line-height: 1.45 !important; }
-
-body.ukuran-sedang main { font-size: 15px; }
-
-body.ukuran-besar main { font-size: 18px; }
-body.ukuran-besar main h1 { font-size: 2.15rem !important; line-height: 1.25 !important; }
-body.ukuran-besar main h2 { font-size: 1.25rem !important; line-height: 1.35 !important; }
-body.ukuran-besar main h3 { font-size: 1.125rem !important; }
-body.ukuran-besar main p,
-body.ukuran-besar main label,
-body.ukuran-besar main input,
-body.ukuran-besar main button,
-body.ukuran-besar main a,
-body.ukuran-besar main li { font-size: 16.5px !important; line-height: 1.65 !important; }
-body.ukuran-besar main button,
-body.ukuran-besar main input { min-height: 44px; }
-
-body.tema-gelap .bg-\[\#f4f6fa\] { background-color: #0b131e !important; }
-body.tema-gelap .bg-white { background-color: #131d2b !important; color: #f1f5f9 !important; }
-body.tema-gelap .bg-\[\#fafcfd\] { background-color: #192434 !important; }
-body.tema-gelap .text-tinta { color: #f1f5f9 !important; }
-body.tema-gelap .text-abu { color: #94a3b8 !important; }
-body.tema-gelap .border-garis,
-body.tema-gelap .border-\[\#e5e9f0\],
-body.tema-gelap .border-\[\#e2e8f0\] { border-color: #243247 !important; }
+/* Penggeser berat di halaman depan. */
+.geser { appearance: none; width: 100%; height: 44px; background: transparent; cursor: grab; }
+.geser:active { cursor: grabbing; }
+.geser::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, #0f5c42, #1fb25a) 0 0 / var(--isi, 0%) 100% no-repeat, #dbe6df; }
+.geser::-moz-range-track { height: 10px; border-radius: 99px; background: #dbe6df; }
+.geser::-moz-range-progress { height: 10px; border-radius: 99px; background: linear-gradient(90deg, #0f5c42, #1fb25a); }
+.geser::-webkit-slider-thumb { appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: #fff; border: 7px solid #0f5c42; transition: scale 0.15s var(--ease-rem); }
+.geser::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 7px solid #0f5c42; }
+.geser:is(:hover, :active)::-webkit-slider-thumb { scale: 1.14; }
+/* Baris yang disapu gradasi hijau dari kiri saat disorot. */
+@utility sapu {
+  background: linear-gradient(100deg, #0a3d2c, #0f5c42 55%, #14804b) left / 0 100% no-repeat;
+  transition: background-size 0.32s var(--ease-rem), color 0.16s;
+  @media (hover: hover) { &:hover { background-size: 100% 100%; color: #fff; } }
+  &:focus-visible { background-size: 100% 100%; color: #fff; }
+}
+/* Jawaban membuka dengan tinggi aslinya di peramban yang mendukung. */
+:root { interpolate-size: allow-keywords; }
+.lipat::details-content { height: 0; overflow: clip; transition: height 0.26s var(--ease-rem), content-visibility 0.26s allow-discrete; }
+.lipat[open]::details-content { height: auto; }

@@ -43,7 +43,7 @@ function langkahKini(k: KeadaanContoh, peran: Peran, jalur: string): Langkah {
   return { ke: 6, teks: 'Alur selesai. Silakan jelajahi bagian lainnya.' };
 }
 
-export function BilahContoh(k: KeadaanContoh & { peran: Peran; jam: string; ruang: string; asal: string }) {
+export function BilahContoh(k: KeadaanContoh & { peran: Peran; jam: string; ruang: string }) {
   const jalur = usePathname();
   const [buka, setBuka] = useState(false);
   const [jalan, mulai] = useTransition();
@@ -58,7 +58,7 @@ export function BilahContoh(k: KeadaanContoh & { peran: Peran; jam: string; ruan
   const urut = WAKTU.findIndex((w) => w.id === k.tahap);
 
   return (
-    <div className={`tanpa-cetak sticky top-0 z-40 bg-tinta text-white transition-opacity ${jalan ? 'opacity-80' : ''}`} aria-busy={jalan}>
+    <div data-bilah-contoh className={`tanpa-cetak sticky top-0 z-40 bg-tinta text-white transition-opacity ${jalan ? 'opacity-80' : ''}`} aria-busy={jalan}>
       <div className="mx-auto flex min-h-[60px] max-w-[1440px] items-center gap-3 px-4 py-2 sm:px-5">
         <div className="hidden w-[228px] shrink-0 leading-tight lg:block">
           <p className="text-[15px] font-bold">Ruang contoh</p>
