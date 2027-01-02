@@ -5,20 +5,20 @@ const PAKET = [
   {
     nama: 'Warga & Rumah',
     harga: 'Rp0',
-    satuan: 'Gratis untuk penghuni',
-    isi: 'Akses dasar bagi warga untuk memantau jadwal dan menerima nota digital.',
-    fitur: ['Lihat jadwal jemput mingguan', 'Tandai barang dari rumah', 'Simpan nota tunai pribadi'],
+    satuan: 'Gratis selamanya untuk penghuni',
+    isi: 'Akses penuh bagi warga untuk memantau jadwal, memilih opsi tunai atau saldo, dan menyimpan nota.',
+    fitur: ['Lihat jadwal jemput & posisi petugas', 'Tandai barang dari rumah', 'Simpan nota tunai & jejak dampak'],
     cta: 'Daftar Warga',
     href: '/daftar',
     unggul: false,
   },
   {
     nama: 'Komunitas & Wilayah',
-    harga: 'Rp149rb',
-    satuan: 'per wilayah / bulan · Uji coba 14 hari',
-    isi: 'Untuk pengelola wilayah hunian dan mitra pengumpul aktif.',
-    fitur: ['Peta rute & penunjukan pengganti', 'Poster QR wilayah siap cetak', 'Pencatatan non-HP & unduh tabel'],
-    cta: 'Mulai Uji Coba',
+    harga: 'Rp0',
+    satuan: 'Gratis untuk RT/RW · Didukung mitra offtaker',
+    isi: 'Pengurus RT/RW memakai platform tanpa beban kas. Keberlanjutan ditopang oleh kemitraan penyaluran material.',
+    fitur: ['Rute cerdas & penunjukan pengganti', 'Poster QR wilayah & pencatatan non-HP', 'Rekap tonase & laporan lingkungan'],
+    cta: 'Daftarkan Wilayah',
     href: '/daftar/rt',
     unggul: false,
   },
@@ -26,8 +26,8 @@ const PAKET = [
     nama: 'Kawasan & Properti',
     harga: 'Rp690rb',
     satuan: 'per kawasan / bulan · Hingga 10 klaster',
-    isi: 'Untuk developer perumahan, apartemen, atau pengelola kawasan komersial.',
-    fitur: ['Dashboard pantau lintas klaster', 'Pemantauan ketepatan jadwal', 'Rekap berat bulanan siap lapor'],
+    isi: 'Untuk pengelola perumahan, apartemen, dan kawasan komersial yang mengejar efisiensi angkut TPA.',
+    fitur: ['Dashboard pantau lintas klaster', 'Kalkulasi emisi dicegah & hemat TPA', 'Verifikasi kedatangan & kepatuhan petugas'],
     cta: 'Pilih Paket Kawasan',
     href: '/mitra?segmen=kawasan',
     unggul: true,
@@ -35,16 +35,16 @@ const PAKET = [
   {
     nama: 'Pemda & Industri',
     harga: 'Kustom',
-    satuan: 'Kontrak tahunan · Skala kota',
-    isi: 'Untuk dinas lingkungan hidup dan industri daur ulang mitra pasokan.',
-    fitur: ['Integrasi data lintas kelurahan', 'Proyeksi volume material terpilah', 'Pendampingan tim lapangan penuh'],
+    satuan: 'Kontrak tahunan · Skala kota & offtaker',
+    isi: 'Untuk Dinas Lingkungan Hidup dan pabrik daur ulang yang membutuhkan pasokan material terpilah yang terprediksi.',
+    fitur: ['Proyeksi pasokan material mingguan', 'Agregasi pengurangan emisi & beban TPA', 'Integrasi bank sampah & pendampingan penuh'],
     cta: 'Hubungi Tim ECOVA',
     href: '/mitra?segmen=pemda',
     unggul: false,
   },
 ] as const;
 
-/** Bagian 4 paket harga startup yang realistis dan berkelanjutan. */
+/** Bagian 4 paket harga startup dengan subsidi komunitas & monetisasi B2B/offtaker. */
 export function PaketHarga() {
   return (
     <section id="paket" aria-labelledby="judul-paket" className="relative scroll-mt-20 overflow-hidden bg-white px-5 py-24 sm:px-8 lg:py-28">
@@ -52,10 +52,10 @@ export function PaketHarga() {
       <div className="relative mx-auto max-w-[1200px]">
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
           <h2 id="judul-paket" className="text-[clamp(32px,4.4vw,52px)]">
-            Skema langganan <span className="text-abu/45">yang berkelanjutan.</span>
+            Skema bisnis <span className="text-abu/45">tanpa beban kas warga.</span>
           </h2>
           <p className="max-w-[46ch] text-[17px] leading-relaxed text-abu">
-            Warga tetap gratis agar partisipasi tinggi. Fitur operasional inti untuk pengelola wilayah, kawasan, dan instansi tersedia dalam paket berlangganan.
+            Warga dan pengurus RT/RW menggunakan ECOVA gratis agar adopsi cepat. Pendapatan berasal dari efisiensi kawasan properti, instansi, dan penyaluran pasokan ke industri daur ulang.
           </p>
         </div>
 

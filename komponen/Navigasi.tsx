@@ -4,7 +4,9 @@ import {
   CalendarDots,
   ChartBar,
   ChatCircleText,
+  HandHeart,
   House,
+  MapPin,
   Receipt,
   Tag,
   Truck,
@@ -28,12 +30,14 @@ interface Butir {
 const MENU: Record<Peran, Butir[]> = {
   warga: [
     { ke: '/warga', nama: 'Jadwal', Ikon: CalendarDots, kategori: 'Utama' },
+    { ke: '/warga/layanan', nama: 'Layanan', Ikon: HandHeart, kategori: 'Operasional' },
     { ke: '/warga/nota', nama: 'Nota', Ikon: Receipt, kategori: 'Operasional' },
     { ke: '/warga/riwayat', nama: 'Riwayat', Ikon: CalendarCheck, kategori: 'Operasional' },
     { ke: '/warga/akun', nama: 'Akun', Ikon: UserCircle, kategori: 'Pengaturan' },
   ],
   pengepul: [
     { ke: '/pengepul', nama: 'Jemput', Ikon: Truck, kategori: 'Utama' },
+    { ke: '/pengepul/rute', nama: 'Rute', Ikon: MapPin, kategori: 'Operasional' },
     { ke: '/pengepul/rekap', nama: 'Rekap', Ikon: ChartBar, kategori: 'Operasional' },
     { ke: '/pengepul/harga', nama: 'Harga', Ikon: Tag, kategori: 'Operasional' },
     { ke: '/pengepul/akun', nama: 'Akun', Ikon: UserCircle, kategori: 'Pengaturan' },
@@ -62,9 +66,7 @@ export function Navigasi({ peran, nama, tempat, notaBaru, contoh }: { peran: Per
   return (
     <>
       <aside
-        className={`tanpa-cetak sticky hidden w-[248px] shrink-0 flex-col border-r border-garis bg-white px-4 py-5 text-tinta lg:flex ${
-          contoh ? 'top-[60px] h-[calc(100dvh-60px)]' : 'top-0 h-dvh'
-        }`}
+        className="tanpa-cetak sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-garis bg-white px-4 py-5 text-tinta lg:flex"
       >
         <Link href={menu[0]!.ke} className="mb-7 ml-2 self-start">
           <Logo className="h-9" />
@@ -119,32 +121,52 @@ export function Navigasi({ peran, nama, tempat, notaBaru, contoh }: { peran: Per
       </aside>
 
       {!sedangMenimbang && (
-        <nav aria-label="Menu utama" className="tanpa-cetak fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-          <ul className="mx-auto flex max-w-[560px]">
+        <nav aria-label="Menu utama" className="tanpa-cetak fixed inset-x-0 bottom-0 z-30 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(15,23,42,0.08)] lg:hidden">
+          <ul className="mx-auto grid max-w-[520px] grid-flow-col auto-cols-fr items-end px-1">
             {menu
               .filter((m) => !m.lebar)
-              .map(({ ke, nama: n, Ikon }) => (
-                <li key={ke} className="min-w-0 flex-1">
-                  <Link
-                    href={ke}
-                    aria-current={aktif === ke ? 'page' : undefined}
-                    className={`relative grid min-h-[72px] place-items-center content-center gap-1 text-[13px] font-bold ${
-                      aktif === ke ? 'text-hutan' : 'text-[#5f7268]'
-                    }`}
-                  >
-                    <span className={`grid h-8 w-14 place-items-center rounded-full transition-colors ${aktif === ke ? 'bg-embun' : ''}`}>
-                      <Ikon weight="fill" size={23} />
-                    </span>
-                    {n}
-                    {n === 'Nota' && notaBaru > 0 && (
-                      <b className="absolute top-2 left-1/2 ml-2 rounded-full bg-kuning px-1.5 text-[12px] text-kopi">
-                        {notaBaru}
-                        <span className="sr-only"> nota baru</span>
-                      </b>
-                    )}
-                  </Link>
-                </li>
-              ))}
+              .map(({ ke, nama: n, Ikon }, idx, arr) => {
+                const dipilih = aktif === ke;
+                const tengah = idx === Math.floor(arr.length / 2);
+                if (tengah) {
+                  return (
+                    <li key={ke} className="flex flex-col items-center pb-1.5">
+                      <Link
+                        href={ke}
+                        aria-current={dipilih ? 'page' : undefined}
+                        className="flex flex-col items-center gap-1"
+                      >
+                        <span className={`-mt-5 grid size-12 place-items-center rounded-full border-4 border-white shadow-md transition-colors ${dipilih ? 'bg-[#168f4d] text-white' : 'bg-[#1f2937] text-white'}`}>
+                          <Ikon weight="fill" size={20} />
+                        </span>
+                        <span className={`text-[11px] font-bold ${dipilih ? 'text-[#168f4d]' : 'text-tinta'}`}>
+                          {n}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                }
+                return (
+                  <li key={ke} className="min-w-0">
+                    <Link
+                      href={ke}
+                      aria-current={dipilih ? 'page' : undefined}
+                      className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+                        dipilih ? 'text-[#168f4d]' : 'text-abu'
+                      }`}
+                    >
+                      <Ikon weight={dipilih ? 'fill' : 'regular'} size={20} />
+                      <span className="truncate">{n}</span>
+                      {n === 'Nota' && notaBaru > 0 && (
+                        <b className="absolute top-1.5 left-1/2 ml-2 rounded-full bg-[#168f4d] px-1.5 py-0.5 text-[10px] leading-none text-white">
+                          {notaBaru}
+                          <span className="sr-only"> nota baru</span>
+                        </b>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
           </ul>
         </nav>
       )}

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { KARTU } from '@/komponen/dasar/gaya';
 import { KepalaHalaman } from '@/komponen/dasar/Halaman';
 import { AturOrang, TambahPengepul } from '@/komponen/rt/Formulir';
+import { QrRumahModal } from '@/komponen/rt/QrRumahModal';
 import { angka } from '@/lib/angka';
 import { daftarGang, daftarPetugas, daftarWarga } from '@/lib/data/rt';
 import { wajib } from '@/lib/sesi';
@@ -24,7 +25,13 @@ export default async function HalamanWarga() {
         const isi = warga.filter((w) => w.gang_id === g.id);
         return (
           <section key={g.id} className="mb-9">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><h2 className="text-[17px]"><span className="plang text-[17px]">{g.nama}</span></h2><p className="text-abu">{isi.length} dari {g.jumlah_rumah} rumah | Kode <b className="text-tinta select-all">{g.kode}</b></p></div>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <h2 className="text-[17px]"><span className="plang text-[17px]">{g.nama}</span></h2>
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-abu">{isi.length} dari {g.jumlah_rumah} rumah | Kode <b className="text-tinta select-all">{g.kode}</b></p>
+                <QrRumahModal namaGang={g.nama} kodeGang={g.kode} jumlahRumah={g.jumlah_rumah} />
+              </div>
+            </div>
             {isi.length ? (
               <ul className={`${KARTU} grid grid-cols-1 px-5 md:grid-cols-2 md:gap-x-10`}>
                 {isi.map((w) => <li key={w.id} className="flex items-center gap-3.5 border-b border-garis py-3.5 last:border-0 md:nth-last-2:odd:border-0"><span className="angka grid size-11 shrink-0 place-items-center rounded-[13px] bg-latar pt-1 text-[19px]">{w.no_rumah}</span><span className="min-w-0 flex-1"><b className="block truncate">{w.nama}</b><span className="text-[15px] text-abu">{w.nota ? `${w.nota} nota | ${angka(w.berat)} kg` : 'Belum pernah menyerahkan'}</span></span><AturOrang id={w.id} nama={w.nama} warga /></li>)}

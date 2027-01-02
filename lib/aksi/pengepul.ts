@@ -8,13 +8,14 @@ import { pengguna } from '../sesi.ts';
 import { beres, gagal, kerjakan, Tolak, type Hasil } from './hasil.ts';
 import { nama, noRumah, rupiahPerKg, salahPertama, uuid } from './periksa.ts';
 
-export async function tiba(kunjunganId: string): Promise<Hasil> {
+export async function tiba(kunjunganId: string, lokasi?: { lat?: number; lng?: number }): Promise<Hasil> {
   if (!uuid.safeParse(kunjunganId).success) return gagal('Jadwal ini tidak ditemukan.');
+  const adaLokasi = typeof lokasi?.lat === 'number' && typeof lokasi?.lng === 'number';
   return kerjakan('pengepul', async (q, p) => {
     const ada = await q`update kunjungan set tiba_pada = ${p.sekarang}, berhalangan_pada = null
       where id = ${kunjunganId} and tanggal = ${p.hariIni}::date and tiba_pada is null returning id`;
     if (!ada.length) return gagal('Tombol tiba hanya bisa dipakai pada hari jemputnya.');
-    return beres('Kedatangan tercatat');
+    return beres(adaLokasi ? 'Kedatangan tercatat (lokasi terverifikasi)' : 'Kedatangan tercatat');
   });
 }
 

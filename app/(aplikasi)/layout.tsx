@@ -1,14 +1,11 @@
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { BilahContoh } from '@/komponen/BilahContoh';
 import { PenampungKabar } from '@/komponen/dasar/Kabar';
 import { Navigasi } from '@/komponen/Navigasi';
 import { Segarkan } from '@/komponen/Segarkan';
-import { keadaanContoh } from '@/lib/data/contoh';
+import { TerapkanPreferensi } from '@/komponen/TerapkanPreferensi';
 import { notaBelumDibuka } from '@/lib/data/warga';
 import { pengguna } from '@/lib/sesi';
-import { hariTanggal, jamIndo } from '@/lib/waktu';
 
 const LABEL_PERAN = {
   warga: 'Penghuni / Warga',
@@ -19,10 +16,7 @@ const LABEL_PERAN = {
 export default async function KerangkaAplikasi({ children }: { children: ReactNode }) {
   const p = await pengguna();
   if (!p) redirect('/masuk');
-  const contoh = await keadaanContoh(p);
   const baru = p.peran === 'warga' ? await notaBelumDibuka(p) : 0;
-  const h = await headers();
-  const asal = `${h.get('x-forwarded-proto') ?? 'http'}://${h.get('host')}`;
   const tempat = p.nama_gang ? `${p.nama_gang} No. ${p.no_rumah}` : p.nama_wilayah;
   const inisial = p.nama
     .split(/\s+/)
@@ -32,9 +26,8 @@ export default async function KerangkaAplikasi({ children }: { children: ReactNo
 
   return (
     <PenampungKabar>
-      {contoh && <BilahContoh {...contoh} peran={p.peran} jam={`${hariTanggal(p.hariIni)} | ${jamIndo(p.sekarang)}`} ruang={p.wilayah_id} asal={asal} />}
       <div className="flex min-h-dvh bg-[#f4f6fa]">
-        <Navigasi peran={p.peran} nama={p.nama} tempat={tempat} notaBaru={baru} contoh={!!contoh} />
+        <Navigasi peran={p.peran} nama={p.nama} tempat={tempat} notaBaru={baru} contoh={false} />
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="tanpa-cetak hidden h-16 items-center justify-between border-b border-garis bg-white px-8 lg:flex">
             <div className="flex items-center gap-3 text-[13px]">
@@ -60,6 +53,7 @@ export default async function KerangkaAplikasi({ children }: { children: ReactNo
         </div>
       </div>
       <Segarkan />
+      <TerapkanPreferensi />
     </PenampungKabar>
   );
 }

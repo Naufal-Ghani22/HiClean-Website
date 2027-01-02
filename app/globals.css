@@ -110,3 +110,46 @@
   body { background: #fff; }
   .tanpa-cetak { display: none !important; }
 }
+
+body.mode-mudah {
+  font-size: 18px;
+}
+body.mode-mudah button,
+body.mode-mudah a {
+  min-height: 44px;
+}
+
+body.ukuran-kecil main { font-size: 13px; }
+body.ukuran-kecil main h1 { font-size: 1.35rem !important; line-height: 1.3 !important; }
+body.ukuran-kecil main h2 { font-size: 0.92rem !important; line-height: 1.35 !important; }
+body.ukuran-kecil main h3 { font-size: 0.85rem !important; }
+body.ukuran-kecil main p,
+body.ukuran-kecil main label,
+body.ukuran-kecil main input,
+body.ukuran-kecil main button,
+body.ukuran-kecil main a,
+body.ukuran-kecil main li { font-size: 12px !important; line-height: 1.45 !important; }
+
+body.ukuran-sedang main { font-size: 15px; }
+
+body.ukuran-besar main { font-size: 18px; }
+body.ukuran-besar main h1 { font-size: 2.15rem !important; line-height: 1.25 !important; }
+body.ukuran-besar main h2 { font-size: 1.25rem !important; line-height: 1.35 !important; }
+body.ukuran-besar main h3 { font-size: 1.125rem !important; }
+body.ukuran-besar main p,
+body.ukuran-besar main label,
+body.ukuran-besar main input,
+body.ukuran-besar main button,
+body.ukuran-besar main a,
+body.ukuran-besar main li { font-size: 16.5px !important; line-height: 1.65 !important; }
+body.ukuran-besar main button,
+body.ukuran-besar main input { min-height: 44px; }
+
+body.tema-gelap .bg-\[\#f4f6fa\] { background-color: #0b131e !important; }
+body.tema-gelap .bg-white { background-color: #131d2b !important; color: #f1f5f9 !important; }
+body.tema-gelap .bg-\[\#fafcfd\] { background-color: #192434 !important; }
+body.tema-gelap .text-tinta { color: #f1f5f9 !important; }
+body.tema-gelap .text-abu { color: #94a3b8 !important; }
+body.tema-gelap .border-garis,
+body.tema-gelap .border-\[\#e5e9f0\],
+body.tema-gelap .border-\[\#e2e8f0\] { border-color: #243247 !important; }

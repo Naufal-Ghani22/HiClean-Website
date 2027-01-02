@@ -31,10 +31,10 @@ Model monetisasi ECOVA dirancang agar partisipasi warga tetap gratis sementara o
 
 | Paket | Harga | Target Segmen | Cakupan Utama |
 |---|---|---|---|
-| **Warga & Rumah** | `Rp0` (Gratis) | Penghuni rumah tangga | Lihat jadwal mingguan, tandai barang dari rumah, simpan nota tunai pribadi. |
-| **Komunitas & Wilayah** | `Rp149rb / wilayah / bulan` *(Uji coba 14 hari)* | Pengelola RT/RW & mitra pengumpul | Peta rute & penunjukan pengganti, poster QR wilayah siap cetak, pencatatan non-HP & unduh tabel. |
-| **Kawasan & Properti** | `Rp690rb / kawasan / bulan` *(Hingga 10 klaster)* | Developer perumahan, apartemen, kawasan komersial | Dashboard pantau lintas klaster, pemantauan ketepatan jadwal, rekap berat bulanan siap lapor. |
-| **Pemda & Industri** | `Kustom` *(Kontrak tahunan)* | Dinas Lingkungan Hidup & industri daur ulang | Integrasi data lintas kelurahan, proyeksi volume material terpilah, pendampingan tim lapangan penuh. |
+| **Warga & Rumah** | `Rp0` (Gratis) | Penghuni rumah tangga | Lihat jadwal mingguan, tandai barang dari rumah, simpan nota & jejak dampak pribadi. |
+| **Komunitas & Wilayah** | `Rp0` *(Gratis untuk RT/RW, didukung mitra offtaker)* | Pengelola RT/RW & komunitas hunian | Prioritas rute cerdas & penunjukan pengganti, poster QR wilayah, pencatatan non-HP & unduh tabel. |
+| **Kawasan & Properti** | `Rp690rb / kawasan / bulan` *(Hingga 10 klaster)* | Developer perumahan, apartemen, kawasan komersial | Dashboard pantau lintas klaster, kalkulasi pengurangan emisi CO2e & hemat TPA, verifikasi kedatangan petugas. |
+| **Pemda & Industri** | `Kustom` *(Kontrak tahunan)* | Dinas Lingkungan Hidup & industri daur ulang | Proyeksi pasokan material terpilah mingguan untuk offtaker, agregasi pengurangan emisi & beban TPA, pendampingan penuh. |
 
 ---
 

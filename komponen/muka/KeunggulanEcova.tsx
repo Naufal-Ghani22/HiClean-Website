@@ -1,13 +1,13 @@
 const KEUNGGULAN = [
   {
     no: '01',
-    judul: 'Jadwal pasti setiap minggu',
-    isi: 'Penjemputan berjalan di hari yang sama setiap pekan. Jika petugas tidak datang, minggu tersebut otomatis tercatat agar bisa langsung dievaluasi.',
+    judul: 'Rute cerdas & verifikasi lokasi',
+    isi: 'Petugas langsung melihat wilayah dengan rumah siap jemput terbanyak, sementara jam tiba dan koordinat lokasi dicatat otomatis oleh sistem.',
   },
   {
     no: '02',
-    judul: 'Transparansi tiga arah',
-    isi: 'Warga, mitra pengumpul, dan pengelola melihat catatan berat, harga per kilogram, dan total bayar tunai yang sama persis.',
+    judul: 'Transparansi tiga arah & saldo',
+    isi: 'Warga, mitra pengumpul, dan pengelola melihat catatan berat, harga per kilogram, serta akumulasi transaksi dan poin lingkungan yang sama persis.',
   },
   {
     no: '03',
@@ -16,8 +16,8 @@ const KEUNGGULAN = [
   },
   {
     no: '04',
-    judul: 'Keamanan & integritas data',
-    isi: 'Jam tiba dicatat langsung oleh sistem, nota terkunci otomatis setelah selesai, dan data tiap rumah hanya bisa dibuka pemiliknya.',
+    judul: 'Dampak emisi & hemat beban TPA',
+    isi: 'Setiap kilogram material yang terkelola otomatis dihitung menjadi estimasi pengurangan emisi karbon dan penghematan biaya angkut TPA.',
   },
 ];
 
@@ -29,10 +29,10 @@ export function KeunggulanEcova() {
       <div className="relative mx-auto max-w-[1200px]">
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
           <h2 id="judul-keunggulan" className="text-[clamp(32px,4.4vw,52px)]">
-            Kelola daur ulang <span className="text-abu/45">yang sepenuhnya terpantau.</span>
+            Kelola daur ulang <span className="text-abu/45">yang terukur dampaknya.</span>
           </h2>
           <p className="max-w-[46ch] text-[17px] leading-relaxed text-abu">
-            Bukan sekadar aplikasi jemput sampah biasa. ECOVA memastikan setiap kunjungan tercatat rapi, adil bagi warga, dan mudah diaudit pengelola.
+            Bukan sekadar catatan manual. ECOVA menggabungkan prioritas rute cerdas, verifikasi kehadiran, dan perhitungan dampak lingkungan dalam satu alur kerja.
           </p>
         </div>
 

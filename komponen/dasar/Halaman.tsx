@@ -4,8 +4,16 @@ import type { ReactNode } from 'react';
 
 export function KepalaHalaman({ judul, keterangan, kembali, children }: { judul: ReactNode; keterangan?: ReactNode; kembali?: { ke: string; nama: string }; children?: ReactNode }) {
   return (
-    <header className="mb-7 lg:mb-9">
-      {kembali && <Link href={kembali.ke} className="-ml-2 mb-3 inline-flex min-h-11 items-center gap-1 rounded-[12px] pr-3 pl-1 font-bold text-hutan hover:bg-embun"><CaretLeft weight="bold" size={20} /> {kembali.nama}</Link>}
+    <header className="mb-3 lg:mb-4">
+      {kembali && (
+        <Link
+          href={kembali.ke}
+          className="mb-4 inline-flex h-9 items-center gap-1.5 rounded-full border border-[#bbf7d0] bg-white px-3.5 text-[13px] font-bold text-[#168f4d] shadow-2xs transition-colors hover:bg-[#eef8f2]"
+        >
+          <CaretLeft weight="bold" size={15} />
+          <span>Kembali ke {kembali.nama}</span>
+        </Link>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
           <p className="text-[11px] font-bold tracking-wider text-hutan uppercase">ECOVA Operasional</p>
