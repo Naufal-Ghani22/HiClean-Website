@@ -120,3 +120,24 @@ export async function daftarRt(_: Hasil | null, form: FormData): Promise<Hasil> 
   await pasangKuki(token);
   redirect('/rt');
 }
+
+const isianKerjaSama = z.object({
+  segmen: z.enum(['kawasan', 'pemda', 'offtaker']),
+  nama,
+  instansi: z.string().trim().min(2, 'Isi nama kawasan atau instansinya.').max(80, 'Nama instansi paling panjang 80 huruf.'),
+  kontak: z.string().trim().min(6, 'Isi nomor WA atau email yang bisa dihubungi.').max(80, 'Kontaknya terlalu panjang.'),
+  kebutuhan: z.string().trim().max(400, 'Cerita singkatnya paling panjang 400 huruf.').default(''),
+});
+const MAKS_PERMINTAAN = 40;
+
+export async function ajukanKerjaSama(_: Hasil | null, form: FormData): Promise<Hasil> {
+  const isi = isianKerjaSama.safeParse(Object.fromEntries(form));
+  if (!isi.success) return { ok: false, ...salahPertama(isi.error) };
+  const d = isi.data;
+  return sistem(async (q) => {
+    const [b] = await q<{ n: number }>`select count(*)::int as n from permintaan_kerja_sama where dibuat > now() - interval '1 hour'`;
+    if ((b?.n ?? 0) >= MAKS_PERMINTAAN) return gagal('Permintaan sedang penuh. Coba lagi satu jam lagi.');
+    await q`insert into permintaan_kerja_sama (segmen, nama, instansi, kontak, kebutuhan) values (${d.segmen}, ${d.nama}, ${d.instansi}, ${d.kontak}, ${d.kebutuhan})`;
+    return { ok: true as const };
+  });
+}

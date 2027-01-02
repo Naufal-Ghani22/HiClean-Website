@@ -1,12 +1,14 @@
 'use client';
-import { Truck } from '@phosphor-icons/react';
+import { Play } from '@phosphor-icons/react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { rupiah } from '@/lib/angka';
+import petang from '@/public/foto/petang.webp';
+import siang from '@/public/foto/siang.webp';
 import { Denah } from '../Denah';
-import { IkonBarang } from '../dasar/IkonBarang';
-import { Logo } from '../dasar/Logo';
 import { tombol } from '../dasar/gaya';
+import { IkonBarang } from '../dasar/IkonBarang';
 import type { Adegan } from '../maket/adegan';
 
 const NOMOR = [1, 3, 5, 7, 9, 11, 13];
@@ -17,12 +19,14 @@ const ISI_NOTA = [
   { nama: 'Besi', ikon: 'besi', berat: '2 kg', uang: 8000 },
 ];
 
-function Langkah({ waktu, judul, children, lebar = 'lg:max-w-[440px]' }: { waktu?: string; judul: string; children: ReactNode; lebar?: string }) {
+const RATA = 'flex min-h-dvh items-end px-4 pb-6 sm:px-8 lg:items-center lg:px-[max(32px,calc((100vw-1240px)/2))] lg:pb-0';
+
+function Langkah({ waktu, judul, children }: { waktu: string; judul: string; children: ReactNode }) {
   return (
-    <div data-langkah className="flex min-h-dvh items-end px-4 pb-5 sm:px-8 lg:items-center lg:px-[max(32px,calc((100vw-1240px)/2))] lg:pb-0">
-      <div className={`pointer-events-auto w-full rounded-besar bg-white p-6 sm:p-8 ${lebar}`}>
-        {waktu && <p className="angka mb-3 text-[22px] text-hutan">{waktu}</p>}
-        <h2 className="text-[clamp(28px,3vw,40px)]">{judul}</h2>
+    <div data-langkah className={RATA}>
+      <div className="pointer-events-auto w-full rounded-besar bg-white p-6 shadow-[0_30px_70px_-30px_rgb(4_30_20/0.65)] sm:p-8 lg:max-w-[430px]">
+        <p className="angka mb-3 text-[19px] text-hutan">{waktu}</p>
+        <h2 className="text-[clamp(27px,2.9vw,38px)]">{judul}</h2>
         {children}
       </div>
     </div>
@@ -70,6 +74,7 @@ export function Cerita() {
         while (i < tengah.length - 2 && y > tengah[i + 1]!) i++;
         const s = Math.max(0, Math.min(tengah.length - 1, i + (y - tengah[i]!) / (tengah[i + 1]! - tengah[i]!)));
         a.aturLangkah(s);
+        w.style.setProperty('--jalan', s.toFixed(3));
         setPembuka(s < 0.35);
       };
       const geser = (e: PointerEvent) => { if (e.pointerType === 'mouse') a.geser((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); };
@@ -104,17 +109,29 @@ export function Cerita() {
   const ada = tanda.filter(Boolean).length;
   const kabar = jalan ? 'Pak Slamet sedang lewat.'
     : hasil ? (hasil.rumah ? `${hasil.kantong} kantong dari ${hasil.rumah} rumah terangkut. Minggu depan ia datang lagi.` : 'Tidak ada yang menandai, dan Pak Slamet tetap lewat.')
-      : ada ? `${ada} rumah menandai. Ketuk nomornya untuk mengubah.` : 'Semua rumah kosong. Coba tetap jalankan hari Rabu.';
+      : ada ? `${ada} rumah menandai. Ketuk untuk mengubah.` : 'Semua rumah kosong. Coba tetap jalankan hari Rabu.';
 
   return (
-    <section ref={wadah} className="relative" style={{ '--siang': '0%', backgroundColor: 'color-mix(in oklab, #d3ebde var(--siang), #0f5c42)' } as React.CSSProperties}>
-      <div className="sticky top-0 h-dvh overflow-hidden">
+    <section
+      id="cara-kerja"
+      ref={wadah}
+      className="relative"
+      style={{ '--siang': '0%', '--jalan': 0 } as React.CSSProperties}
+    >
+      <div className="sticky top-0 h-dvh overflow-hidden bg-rimba">
+        {/* Foto asli di belakang maket: petang saat warga menandai, lalu siang saat pengepul datang. */}
+        <div aria-hidden="true" className="absolute inset-x-0 -top-[4%] h-[112%] will-change-transform" style={{ transform: 'translate3d(0, calc(var(--jalan) * -1.6%), 0) scale(calc(1 + var(--jalan) * 0.012))' }}>
+          <Image src={petang} alt="" fill priority sizes="100vw" className="object-cover object-[50%_35%]" />
+          <Image src={siang} alt="" fill sizes="100vw" className="object-cover object-[50%_60%]" style={{ opacity: 'var(--siang)' }} />
+        </div>
+        <div aria-hidden="true" className="tirai-petang absolute inset-0" style={{ opacity: 'calc(100% - var(--siang))' }} />
+        <div aria-hidden="true" className="tirai-siang absolute inset-0" style={{ opacity: 'var(--siang)' }} />
         <canvas ref={kanvas} aria-hidden="true" onClick={(e) => { if (!pembuka) return; const r = e.currentTarget.getBoundingClientRect(); const i = adegan.current?.rumahDi(e.clientX - r.left, e.clientY - r.top) ?? -1; if (i >= 0) ketuk(i); }}
-          className={`size-full transition-opacity duration-700 ${keadaan === 'siap' ? 'opacity-100' : 'opacity-0'}`} />
+          className={`relative size-full transition-opacity duration-700 ${keadaan === 'siap' ? 'opacity-100' : 'opacity-0'}`} />
         <div role="group" aria-label="Tandai rumah di Gang Melati" className={`transition-opacity duration-300 ${pembuka && keadaan === 'siap' ? '' : 'pointer-events-none invisible opacity-0'}`}>
           {NOMOR.map((no, i) => (
             <button key={no} ref={(el) => { lencana.current[i] = el; }} type="button" disabled={jalan} aria-pressed={!!tanda[i]} onClick={() => ketuk(i)} aria-label={`Rumah nomor ${no}, ${tanda[i] ? `${tanda[i]} kantong` : 'belum menandai'}`}
-              className={`angka absolute top-0 left-0 grid size-11 place-items-center rounded-full pt-1 text-[18px] shadow-[0_2px_10px_rgb(4_40_27/0.28)] transition-colors disabled:cursor-default ${tanda[i] ? 'bg-kuning text-kopi' : 'bg-white text-hutan hover:bg-pucuk'}`}>{no}</button>
+              className={`angka absolute top-0 left-0 grid size-11 place-items-center rounded-full pt-1 text-[18px] shadow-[0_2px_10px_rgb(4_40_27/0.28)] transition-colors duration-150 disabled:cursor-default ${tanda[i] ? 'bg-kuning text-kopi' : 'bg-white text-hutan hover:bg-pucuk'}`}>{no}</button>
           ))}
         </div>
         {keadaan === 'datar' && (
@@ -125,49 +142,38 @@ export function Cerita() {
       </div>
 
       <div className="pointer-events-none relative -mt-[100dvh]">
-        <div data-langkah className="flex min-h-dvh flex-col px-5 py-6 text-white sm:px-8 lg:px-[max(32px,calc((100vw-1240px)/2))]">
-          <header className="pointer-events-auto flex items-center justify-between gap-4">
-            <Logo putih className="h-9 sm:h-10" />
-            <nav aria-label="Utama" className="flex items-center gap-1 font-bold sm:gap-2">
-              <a href="#rt" className="hidden min-h-11 items-center rounded-[12px] px-4 hover:bg-white/10 sm:inline-flex">Untuk pengurus RT</a>
-              <a href="#tanya" className="hidden min-h-11 items-center rounded-[12px] px-4 hover:bg-white/10 md:inline-flex">Pertanyaan</a>
-              <Link href="/masuk" className={tombol('terang', 'sedang')}>Masuk</Link>
-            </nav>
-          </header>
+        <div data-langkah className="flex min-h-dvh flex-col px-5 pt-[clamp(104px,16vh,150px)] pb-5 text-white sm:px-8 lg:px-[max(32px,calc((100vw-1240px)/2))]">
           {/* Teksnya tidak menangkap klik, supaya rumah di belakangnya tetap bisa diketuk. */}
-          <div className="mt-[clamp(28px,7vh,84px)] max-w-[760px] [&_a]:pointer-events-auto">
-            <h1 className="text-[clamp(40px,5.6vw,78px)] leading-[0.98] tracking-[-0.035em]">Pengepul datang tiap minggu, berapa pun isinya</h1>
-            <p className="mt-5 max-w-[36ch] text-[clamp(17px,1.5vw,20px)] text-white/90">Satu hari tetap untuk setiap gang. Taruh barang bekas di depan rumah, terima uang tunai dan notanya.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/coba" className={tombol('aksi')}>Coba tanpa daftar</Link>
-              <Link href="/daftar/rt" className={tombol('terang', 'besar', 'max-sm:hidden')}>Daftarkan RT-mu</Link>
-            </div>
+          <div className="max-w-[760px] [&_a]:pointer-events-auto">
+            <h1 className="text-[clamp(41px,7vw,64px)] leading-[0.97] lg:text-[clamp(56px,5.7vw,80px)] [text-shadow:0_4px_34px_rgb(3_22_15/0.45)]">Pengepul datang tiap minggu, berapa pun isinya.</h1>
+            <p className="mt-5 max-w-[44ch] text-[clamp(17px,1.5vw,20px)] leading-relaxed text-white [text-shadow:0_2px_16px_rgb(3_22_15/0.5)]">Satu gang punya satu hari jemput. Barang bekas ditimbang di depan rumah dan dibayar tunai saat itu juga.</p>
+            <div className="mt-7 flex flex-wrap gap-3"><Link href="/coba" className={tombol('aksi')}>Coba tanpa daftar</Link><Link href="/daftar/rt" className={tombol('terang', 'besar', 'border border-white/25 backdrop-blur-md max-sm:hidden')}>Daftarkan RT</Link></div>
           </div>
-          <div className="pointer-events-auto mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 self-start rounded-besar bg-rimba/85 p-3 pl-5 w-full max-w-[560px] max-sm:flex-col max-sm:items-stretch max-sm:pl-3">
-            <p className="max-w-[34ch] flex-1 text-[15px] max-sm:px-1.5 max-sm:pt-1 leading-snug font-semibold sm:text-[16px]" aria-live="polite">{kabar}</p>
-            <button type="button" onClick={lewat} disabled={jalan} className={tombol('lembut', 'sedang', 'shrink-0')}><Truck weight="fill" size={20} /> Jalankan Rabu</button>
+          <div className={`mt-auto flex flex-col gap-2.5 self-stretch rounded-[22px] border border-white/16 bg-rimba/88 p-2.5 backdrop-blur-md sm:flex-row sm:items-center sm:gap-4 sm:pl-5 transition-opacity duration-300 sm:self-start lg:self-end ${keadaan === 'muat' ? 'opacity-0' : ''}`}>
+            <p aria-live="polite" className="max-w-[46ch] px-2 pt-1 text-[15px] leading-snug font-semibold sm:p-0 sm:text-[16px]">{kabar}</p>
+            <button type="button" disabled={jalan} onClick={lewat} className={tombol('terang', 'sedang', 'pointer-events-auto shrink-0')}><Play weight="fill" size={18} /> Jalankan hari Rabu</button>
           </div>
         </div>
 
         <Langkah waktu="Selasa, 16.00" judul="Mbak Sari menandai tiga kantong">
-          <p className="mt-3 text-[18px] text-abu">Malamnya kantong itu ditaruh di depan rumah. Ia tidak perlu menunggu kabar siapa yang mau mengambil.</p>
-          <ul className="mt-5 flex flex-wrap gap-2">{ISI_NOTA.map((b) => <li key={b.nama} className="flex items-center gap-2 rounded-[13px] bg-latar py-1.5 pr-4 pl-2 font-bold"><IkonBarang ikon={b.ikon} className="size-9" />{b.nama}</li>)}</ul>
+          <p className="mt-3 text-[17px] text-abu">Cukup sekali ketuk dari HP. Kantongnya ditaruh di depan rumah.</p>
+          <ul className="mt-5 flex flex-wrap gap-2">{ISI_NOTA.map((b) => <li key={b.nama} className="flex items-center gap-2 rounded-full bg-latar py-1.5 pr-4 pl-2 text-[15px] font-bold"><IkonBarang ikon={b.ikon} className="size-7" />{b.nama}</li>)}</ul>
         </Langkah>
-        <Langkah waktu="Rabu, 07.00" judul="Pak Slamet masuk Gang Melati">
-          <p className="mt-3 text-[18px] text-abu">Ia menekan tiba di mulut gang. Jamnya tercatat, dan semua warga gang bisa membacanya.</p>
+        <Langkah waktu="Rabu, 07.00" judul="Pak Slamet tiba di gang">
+          <p className="mt-3 text-[17px] text-abu">Ia menekan tiba di mulut gang. Jamnya tercatat, dan semua warga gang bisa melihatnya.</p>
         </Langkah>
-        <div data-langkah className="flex min-h-dvh items-end px-4 pb-5 sm:px-8 lg:items-center lg:px-[max(32px,calc((100vw-1240px)/2))] lg:pb-0">
-          <div className="sobek pointer-events-auto w-full bg-white px-6 py-9 sm:px-8 lg:max-w-[440px]">
-            <h2 className="text-[clamp(26px,2.7vw,36px)]">Ditimbang di depan rumah, dibayar tunai</h2>
+        <div data-langkah className={RATA}>
+          <div className="sobek pointer-events-auto w-full bg-white px-6 py-9 sm:px-8 lg:max-w-[430px]">
+            <h2 className="text-[clamp(24px,2.5vw,32px)]">Ditimbang, lalu dibayar tunai</h2>
             <ul className="mt-5 border-t-2 border-dashed border-garis">
-              {ISI_NOTA.map((b) => <li key={b.nama} className="flex items-center gap-3 border-b border-garis py-2.5"><IkonBarang ikon={b.ikon} className="size-9" /><span className="flex-1"><b>{b.nama}</b> <span className="ml-1 text-abu">{b.berat}</span></span><b className="angka pt-1 text-[19px]">{rupiah(b.uang)}</b></li>)}
+              {ISI_NOTA.map((b) => <li key={b.nama} className="flex items-center gap-3 border-b border-garis py-2.5"><IkonBarang ikon={b.ikon} className="size-8" /><span className="flex-1 text-[15px]"><b>{b.nama}</b> <span className="ml-1 text-abu">{b.berat}</span></span><b className="angka pt-1 text-[17px]">{rupiah(b.uang)}</b></li>)}
             </ul>
-            <p className="angka mt-6 text-[clamp(52px,6vw,72px)]">{rupiah(17000)}</p>
-            <p className="mt-2 text-abu">Nota yang sama masuk ke akun Mbak Sari.</p>
+            <p className="angka mt-5 text-[clamp(44px,5vw,60px)] text-hutan">{rupiah(17000)}</p>
+            <p className="mt-1.5 text-[14px] text-abu">Notanya tersimpan di akun Mbak Sari.</p>
           </div>
         </div>
-        <Langkah waktu="Rabu, 09.00" judul="Gang Dahlia belum menandai apa pun">
-          <p className="mt-3 text-[18px] text-abu">Pak Slamet tetap lewat, karena Rabu memang harinya Gang Dahlia. Warga yang lupa menandai masih bisa keluar membawa barangnya.</p>
+        <Langkah waktu="Rabu, 09.00" judul="Gang yang kosong tetap didatangi">
+          <p className="mt-3 text-[17px] text-abu">Karena harinya tidak pernah bolong, warga yang lupa menandai tetap bisa keluar membawa barang.</p>
         </Langkah>
       </div>
     </section>

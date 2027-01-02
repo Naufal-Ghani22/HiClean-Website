@@ -61,3 +61,9 @@ export function bagianHari(jam: string): string {
   return j < 11 ? 'pagi' : j < 15 ? 'siang' : j < 18 ? 'sore' : 'malam';
 }
 export const awalBesar = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Nama hari untuk tombol pemilih. Tanggalnya ikut ditulis kalau bukan hari ini atau besok. */
+export const namaPilihan = (tanggal: string, hariIni: string): string => {
+  const jarak = selisihHari(hariIni, tanggal);
+  return jarak === 0 ? 'Hari ini' : jarak === 1 ? 'Besok' : `${HARI_PENDEK[hariKe(tanggal)]}, ${tanggalPendek(tanggal)}`;
+};

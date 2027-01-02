@@ -18,6 +18,7 @@ export interface Pengguna {
   nama: string;
   peran: Peran;
   no_rumah: number | null;
+  patokan: string;
   gang_id: string | null;
   nama_gang: string | null;
   wilayah_id: string;
@@ -57,7 +58,7 @@ export const pengguna = cache(async (): Promise<Pengguna | null> => {
   if (!token) return null;
   return sistem(async (q) => {
     const [b] = await q<Omit<Pengguna, 'sekarang' | 'hariIni'> & { waktu_contoh: Date | null; waktu_disetel: Date | null }>`
-      select p.id, p.nama, p.peran::text as peran, p.no_rumah, p.gang_id, g.nama as nama_gang, w.id as wilayah_id, w.nama as nama_wilayah,
+      select p.id, p.nama, p.peran::text as peran, p.no_rumah, p.patokan, p.gang_id, g.nama as nama_gang, w.id as wilayah_id, w.nama as nama_wilayah,
              w.kota, w.contoh, w.tanggal_contoh::text, w.waktu_contoh, w.waktu_disetel
       from sesi s join profil p on p.id = s.profil_id join wilayah w on w.id = p.wilayah_id left join gang g on g.id = p.gang_id
       where s.token_hash = ${sidikToken(token)} and s.kedaluwarsa > now() and p.aktif`;

@@ -10,8 +10,8 @@ export const metadata: Metadata = { title: 'Harga' };
 export default async function HargaPengepul() {
   const p = await wajib('pengepul');
   return (
-    <div className="max-w-[620px]">
-      <KepalaHalaman judul="Harga belimu" keterangan="Warga di gang tetapmu melihat daftar ini sebelum mengeluarkan barang." />
+    <div className="max-w-[640px]">
+      <KepalaHalaman judul="Harga belimu" keterangan="Warga melihat harga ini sebelum barangnya ditimbang." />
       <DaftarHarga harga={await hargaSaya(p)} simpan={simpanHargaSaya} />
     </div>
   );

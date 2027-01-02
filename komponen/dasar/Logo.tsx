@@ -11,7 +11,23 @@ export function Pickup({ badan = '#0f5c42', muatan = '#1fb25a', className = '' }
   );
 }
 
-export function Logo({ putih = false, className = 'h-9' }: { putih?: boolean; className?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element -- SVG kecil, tidak perlu dioptimalkan
-  return <img src={putih ? '/logo-putih.svg' : '/logo.svg'} alt="Hi-Clean" width={404} height={82} className={`w-auto ${className}`} />;
+export function Logo({ putih = false, className = 'h-10' }: { putih?: boolean; className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-3 select-none ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- Ikon logo */}
+      <img
+        src="/logo-ecova.svg"
+        alt=""
+        aria-hidden="true"
+        className={`h-full w-auto ${putih ? 'brightness-0 invert' : ''}`}
+      />
+      <span
+        className={`font-rambu pt-[0.16em] text-[1.6em] leading-none font-black tracking-[-0.03em] ${
+          putih ? 'text-white' : 'text-hutan'
+        }`}
+      >
+        ECOVA
+      </span>
+    </span>
+  );
 }

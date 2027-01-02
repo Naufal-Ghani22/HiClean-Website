@@ -1,19 +1,25 @@
 import {
-  Color, DirectionalLight, Group, HemisphereLight, MathUtils, Mesh, MeshLambertMaterial, OrthographicCamera, PCFShadowMap, PlaneGeometry, Raycaster, Scene, ShadowMaterial,
-  Vector2, Vector3, WebGLRenderer, Box3, type Material,
+  Box3, Color, DirectionalLight, Group, HemisphereLight, MathUtils, Mesh, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, Scene,
+  ShadowMaterial, Vector2, Vector3, WebGLRenderer, type MeshStandardMaterial, type Texture,
 } from 'three';
-import { bentukKantong, gang, pickup, timbangan, W } from './bangunan';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { KumpulanBahan } from './bahan';
+import { bentukKantong, gang, pickup, timbangan } from './bangunan';
 
 export { hurufRambu } from './bangunan';
 
 const { lerp, smoothstep, clamp } = MathUtils;
 const JARAK = 3.7;
 export const NOMOR = [1, 3, 5, 7, 9, 11, 13];
+const HIJAU = new Color('#3c9a63');
+const HIJAU_MUDA = new Color('#b9dcbd');
 /** Isi gang selama cerita bergulir. Di halaman pembuka, isinya mengikuti rumah yang diketuk pengunjung. */
 const CERITA = [2, 0, 0, 3, 0, 1, 0];
 const SARI = 3;
 const MAKS = 3;
 const JALAN_Z = 2.5;
+/** Lensa panjang, supaya maketnya terlihat seperti difoto dari dekat meja. */
+const LENSA = 20;
 
 interface Pandang { x: number; y: number; z: number; t: number; ox: number; oy: number }
 type Layar = 'lebar' | 'sempit';
@@ -31,18 +37,17 @@ export class Adegan {
 
   private renderer: WebGLRenderer;
   private scene = new Scene();
-  private kamera = new OrthographicCamera(-1, 1, 1, -1, 1, 140);
+  private kamera = new PerspectiveCamera(LENSA, 1, 8, 220);
   private matahari = new DirectionalLight('#fff', 2);
   private langit = new HemisphereLight('#fff', '#9dbdac', 1.4);
-  private kaca = new MeshLambertMaterial({ color: '#fff', emissive: '#ffc45a' });
-  private kertas = new MeshLambertMaterial({ vertexColors: true });
-  private kuning = new MeshLambertMaterial({ color: W.kuning });
+  private bahan: KumpulanBahan;
+  private pantulan: Texture;
   private melati;
   private dahlia;
   private mobil: Group;
   private timbang: Group;
   private kantong: Kantong[] = [];
-  private teduh = new ShadowMaterial({ opacity: 0.2, color: '#04281b' });
+  private teduh = new ShadowMaterial({ opacity: 0.2, color: '#03130d' });
   private tujuan = 0;
   private langkah = 0;
   private siang = -1;
@@ -59,20 +64,28 @@ export class Adegan {
     this.renderer = new WebGLRenderer({ canvas: kanvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
+    this.renderer.toneMapping = NeutralToneMapping;
+    const pmrem = new PMREMGenerator(this.renderer);
+    const ruang = new RoomEnvironment();
+    this.pantulan = pmrem.fromScene(ruang, 0.04).texture;
+    this.scene.environment = this.pantulan;
+    ruang.dispose();
+    pmrem.dispose();
+    this.bahan = new KumpulanBahan(Math.min(8, this.renderer.capabilities.getMaxAnisotropy()), () => this.minta());
 
-    this.melati = gang('GANG MELATI', 7, JARAK, 0, this.kaca, this.kertas);
-    this.dahlia = gang('GANG DAHLIA', 5, JARAK, 3, this.kaca, this.kertas);
+    this.melati = gang('GANG MELATI', 7, JARAK, 0, this.bahan);
+    this.dahlia = gang('GANG DAHLIA', 5, JARAK, 3, this.bahan);
     this.dahlia.grup.position.x = this.melati.panjang / 2 + this.dahlia.panjang / 2 + 1.2;
-    this.mobil = pickup(this.kertas);
+    this.mobil = pickup(this.bahan);
     this.mobil.position.set(-40, 0.02, JALAN_Z);
-    this.timbang = timbangan(this.kertas);
+    this.timbang = timbangan(this.bahan);
     this.timbang.position.set(this.melati.x[SARI]! - 0.75, 0.02, 2.35);
 
     const bentuk = bentukKantong();
     let slot = 0;
     NOMOR.forEach((_, i) => {
       for (let n = 0; n < MAKS; n++) {
-        const mesh = new Mesh(bentuk, this.kuning);
+        const mesh = new Mesh(bentuk, this.bahan.kantong);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         mesh.rotation.y = i * 1.7 + n * 2.1;
@@ -142,7 +155,9 @@ export class Adegan {
 
   buang() {
     cancelAnimationFrame(this.bingkai);
-    this.scene.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); ([o.material].flat() as Material[]).forEach((b) => b.dispose()); } });
+    this.scene.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); });
+    this.bahan.buang();
+    this.pantulan.dispose();
     this.renderer.dispose();
   }
 
@@ -225,25 +240,27 @@ export class Adegan {
     const az = MathUtils.degToRad(-40 + this.goyang.x * 2.4);
     const el = MathUtils.degToRad(33 - this.goyang.y * 1.4);
     const k = this.kamera;
-    k.position.set(c.x + Math.sin(az) * Math.cos(el) * 50, c.y + Math.sin(el) * 50, c.z + Math.cos(az) * Math.cos(el) * 50);
+    const jauh = t / 2 / Math.tan(MathUtils.degToRad(LENSA / 2));
+    k.position.set(c.x + Math.sin(az) * Math.cos(el) * jauh, c.y + Math.sin(el) * jauh, c.z + Math.cos(az) * Math.cos(el) * jauh);
     k.lookAt(c.x, c.y, c.z);
-    const [hh, hw] = [t / 2, (t / 2) * rasio];
-    k.left = -hw * (1 + c.ox); k.right = hw * (1 - c.ox); k.bottom = -hh * (1 + c.oy); k.top = hh * (1 - c.oy);
-    k.updateProjectionMatrix();
+    k.aspect = rasio;
+    // Maketnya digeser ke samping teks tanpa mengubah sudut pandang.
+    k.setViewOffset(w, h, (-c.ox * w) / 2, (c.oy * h) / 2, w, h);
     k.updateMatrixWorld();
 
     // Cahaya: sore hangat menjadi pagi terang.
     const siang = smoothstep(s, 1.15, 1.7);
     if (siang !== this.siang) {
       this.siang = siang;
-      this.matahari.color.set('#fff3e6').lerp(new Color('#fffaf0'), siang);
-      this.matahari.intensity = lerp(2.6, 3.1, siang);
-      this.langit.color.set('#e2f5ec').lerp(new Color('#ffffff'), siang);
-      this.langit.groundColor.set('#4d9a7a').lerp(new Color('#b4d2c2'), siang);
-      this.langit.intensity = lerp(1.45, 1.45, siang);
-      this.kaca.color.set('#ffdf9a').lerp(new Color('#93b3a3'), siang);
-      this.kaca.emissiveIntensity = lerp(0.85, 0, siang);
-      this.teduh.opacity = lerp(0.34, 0.17, siang);
+      this.matahari.color.set('#ffc98a').lerp(new Color('#fff6e6'), siang);
+      this.matahari.intensity = lerp(3.6, 3.5, siang);
+      this.langit.color.set('#cfe3ea').lerp(new Color('#eaf6ff'), siang);
+      this.langit.groundColor.set('#4b5a45').lerp(new Color('#8f9a80'), siang);
+      this.langit.intensity = lerp(0.85, 1.15, siang);
+      this.scene.environmentIntensity = lerp(0.34, 0.5, siang);
+      this.bahan.kaca.color.set('#ffd08a').lerp(new Color('#5f7f86'), siang);
+      this.bahan.kaca.emissiveIntensity = lerp(1.5, 0, siang);
+      this.teduh.opacity = lerp(0.42, 0.26, siang);
       this.onSiang?.(siang);
     }
     this.matahari.target.position.set(c.x, 0, 0);
@@ -291,12 +308,12 @@ export class Adegan {
     this.timbang.visible = ts > 0.01;
     this.timbang.scale.setScalar(Math.max(ts, 0.001));
 
-    // Atap hijau berarti menandai, hijau muda berarti sudah diangkut.
+    // Genteng hijau berarti menandai, hijau muda berarti sudah diangkut.
     this.melati.atap.forEach((a, n) => {
       const isi = this.kantong.filter((q) => q.rumah === n);
       const ada = isi.reduce((j, q) => Math.max(j, q.ada), 0);
       const muat = isi.reduce((j, q) => Math.max(j, q.muat * q.ada), 0);
-      (a.material as MeshLambertMaterial).color.set(W.kertas).lerp(new Color('#2db565'), ada).lerp(new Color('#a8d6b9'), muat);
+      (a.mesh.material as MeshStandardMaterial).color.copy(a.asal).lerp(HIJAU, ada).lerp(HIJAU_MUDA, muat);
     });
 
     this.letakkanLencana();

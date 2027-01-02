@@ -1,13 +1,14 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { rupiah } from '../angka.ts';
 import { sistem, type Kueri } from '../db/index.ts';
 import { acakSandi, kodeAcak } from '../sandi.ts';
 import { pengguna, type Pengguna } from '../sesi.ts';
 import { siapkanKunjungan } from '../siapkan.ts';
 import { berikutnya, tambahHari, waktuWib } from '../waktu.ts';
 import { bentrok, beres, gagal, kerjakan, type Hasil } from './hasil.ts';
-import { hari, jam, nama, namaAkun, rupiahPerKg, salahPertama, sandi, uuid } from './periksa.ts';
+import { hari, jam, nama, namaAkun, rupiahPerKg, salahPertama, sandi, titik, uuid } from './periksa.ts';
 
 /** Kode gang mudah dieja: potongan nama gang ditambah empat huruf acak. */
 const buatKode = (namaGang: string) =>
@@ -84,7 +85,7 @@ export async function tunjukPengganti(kunjunganId: string, pengepulId: string): 
   return kerjakan('pengelola', async (q, p) => {
     const [b] = await q<{ nama: string }>`select nama from profil where id = ${d.data.b} and peran = 'pengepul' and aktif`;
     if (!b) return gagal('Pengepul tidak ditemukan.');
-    const ada = await q`update kunjungan set pengepul_id = ${d.data.b}, berhalangan_pada = null
+    const ada = await q`update kunjungan set pengepul_id = ${d.data.b}, berhalangan_pada = null, konfirmasi_pada = null, alasan = ''
       where id = ${d.data.k} and tiba_pada is null and tanggal >= ${p.hariIni}::date returning id`;
     return ada.length ? beres(`${b.nama} bertugas, warga sudah bisa melihatnya`) : gagal('Kunjungan ini sudah berjalan.');
   });
@@ -158,5 +159,58 @@ export async function selesaikanLaporan(_: Hasil | null, form: FormData): Promis
   return kerjakan('pengelola', async (q, p) => {
     await q`update laporan set tanggapan = ${d.data.tanggapan}, selesai_pada = ${p.sekarang} where id = ${d.data.id} and selesai_pada is null`;
     return beres('Laporan selesai, warga bisa membaca jawabannya');
+  });
+}
+
+/** Titik gang diambil dari lokasi HP pengelola saat berdiri di mulut gang. Mengirim null menghapusnya. */
+export async function simpanTitik(gangId: string, lokasi: { lat: number; lng: number } | null): Promise<Hasil> {
+  const t = titik.nullable().safeParse(lokasi);
+  if (!uuid.safeParse(gangId).success || !t.success) return gagal('Lokasinya belum terbaca.');
+  return kerjakan('pengelola', async (q) => {
+    const ada = await q`update gang set lat = ${t.data?.lat ?? null}, lng = ${t.data?.lng ?? null} where id = ${gangId} returning id`;
+    return ada.length ? beres(t.data ? 'Titik gang tersimpan' : 'Titik gang dihapus') : gagal('Gang tidak ditemukan.');
+  });
+}
+
+export async function terimaSedekah(id: string): Promise<Hasil> {
+  if (!uuid.safeParse(id).success) return gagal('Catatan kas tidak ditemukan.');
+  return kerjakan('pengelola', async (q, p) => {
+    const [b] = await q<{ jumlah: number }>`update kas_gang set diterima_pada = ${p.sekarang} where id = ${id} and jumlah > 0 and diterima_pada is null returning jumlah`;
+    return b ? beres(`${rupiah(b.jumlah)} masuk kas gang`) : gagal('Uang ini sudah tercatat masuk.');
+  });
+}
+
+export async function pakaiKas(_: Hasil | null, form: FormData): Promise<Hasil> {
+  const d = z.object({
+    gang: uuid,
+    jumlah: z.coerce.number('Isi jumlah dengan angka.').int('Isi jumlah tanpa koma.').min(500, 'Jumlah mulai dari Rp500.').max(100_000_000, 'Jumlah terlalu besar.'),
+    keperluan: z.string().trim().min(3, 'Tulis keperluannya.').max(80, 'Keperluan paling panjang 80 huruf.'),
+  }).safeParse(Object.fromEntries(form));
+  if (!d.success) return { ok: false, ...salahPertama(d.error) };
+  return kerjakan('pengelola', async (q, p) => {
+    await q`insert into kas_gang (gang_id, jumlah, keperluan, dibuat, diterima_pada) values (${d.data.gang}, ${-d.data.jumlah}, ${d.data.keperluan}, ${p.sekarang}, ${p.sekarang})`;
+    return beres('Pengeluaran tercatat, warga gang bisa melihatnya');
+  });
+}
+
+export async function umumkan(_: Hasil | null, form: FormData): Promise<Hasil> {
+  const d = z.object({
+    gang: z.union([z.literal(''), uuid]),
+    isi: z.string().trim().min(5, 'Tulis isi pengumumannya.').max(200, 'Pengumuman paling panjang 200 huruf.'),
+    hari: z.coerce.number().int().min(1).max(30),
+  }).safeParse(Object.fromEntries(form));
+  if (!d.success) return { ok: false, ...salahPertama(d.error) };
+  return kerjakan('pengelola', async (q, p) => {
+    await q`insert into pengumuman (wilayah_id, gang_id, isi, dibuat, sampai)
+      values (${p.wilayah_id}, ${d.data.gang || null}, ${d.data.isi}, ${p.sekarang}, ${tambahHari(p.hariIni, d.data.hari)}::date)`;
+    return beres('Pengumuman tampil di beranda warga');
+  });
+}
+
+export async function hapusPengumuman(id: string): Promise<Hasil> {
+  if (!uuid.safeParse(id).success) return gagal('Pengumuman tidak ditemukan.');
+  return kerjakan('pengelola', async (q) => {
+    const ada = await q`delete from pengumuman where id = ${id} returning id`;
+    return ada.length ? beres('Pengumuman dihapus') : gagal('Pengumuman tidak ditemukan.');
   });
 }

@@ -80,6 +80,55 @@ describe('penjaga di basis data', () => {
   });
 });
 
+describe('kas, rumah dilewati, dan pengumuman', () => {
+  const gang = (wilayah: string, nama: string) => sistem(async (q) => (await q<{ id: string }>`select id from gang where wilayah_id = ${wilayah} and nama = ${nama}`)[0]!.id);
+  const kunjungan = (nama: string) => sistem(async (q) => (await q<{ id: string }>`select k.id from kunjungan k join gang g on g.id = k.gang_id
+    where g.wilayah_id = ${a.wilayahId} and g.nama = ${nama} and k.tanggal >= ${rabu}::date order by k.tanggal limit 1`)[0]!.id);
+  const kini = waktuWib(rabu, '07:20');
+
+  it('warga hanya melihat sedekahnya sendiri dan pengeluaran gangnya', async () => {
+    const asing = await sebagai(a.orang.warga, (q) => q`select 1 from kas_gang c where jumlah > 0
+      and not exists (select 1 from setoran s where s.id = c.setoran_id and s.warga_id = ${a.orang.warga})`);
+    expect(asing.length).toBe(0);
+    expect((await sebagai(a.orang.warga, (q) => q`select 1 from kas_gang where jumlah < 0`)).length).toBeGreaterThan(0);
+    expect((await sebagai(a.orang.pengepul, (q) => q`select 1 from kas_gang`)).length).toBe(0);
+  });
+  it('kas tidak bisa minus, dan sedekah tidak bisa melebihi notanya', async () => {
+    const g = await gang(a.wilayahId, 'Gang Melati');
+    await expect(sebagai(a.orang.pengelola, (q) => q`insert into kas_gang (gang_id, jumlah, keperluan, dibuat, diterima_pada) values (${g}, -9000000, 'Uji coba', ${kini}, ${kini})`)).rejects.toMatchObject({ code: 'HC013' });
+    const [nota] = await sebagai(a.orang.warga, (q) => q<{ id: string; total: number }>`select id, total from setoran s where not exists (select 1 from kas_gang c where c.setoran_id = s.id) limit 1`);
+    await expect(sebagai(a.orang.warga, (q) => q`insert into kas_gang (gang_id, setoran_id, jumlah, dibuat) values (${g}, ${nota!.id}, ${nota!.total + 1}, ${kini})`)).rejects.toMatchObject({ code: 'HC011' });
+    const lain = await gang(b.wilayahId, 'Gang Melati');
+    expect((await sebagai(a.orang.pengelola, (q) => q<{ n: number }>`select saldo_kas(${lain}) as n`))[0]!.n).toBe(0);
+  });
+  it('rumah hanya bisa dilewati oleh petugas yang sudah tiba, dan belum ditimbang', async () => {
+    const k = await kunjunganMelati(a.wilayahId);
+    const lewati = (oleh: string, kunj: string, warga: string) => sebagai(oleh, (q) => q`insert into lewat (kunjungan_id, warga_id, alasan, dibuat) values (${kunj}, ${warga}, 'Tidak ada orang', ${kini})`);
+    await expect(lewati(a.orang.pengepul, k, await ratna())).rejects.toMatchObject({ code: 'HC015' });
+    const diKenanga = await sistem(async (q) => (await q<{ id: string }>`select p.id from profil p join gang g on g.id = p.gang_id where g.wilayah_id = ${a.wilayahId} and g.nama = 'Gang Kenanga' limit 1`)[0]!.id);
+    await expect(lewati(a.orang.pengepul, await kunjungan('Gang Kenanga'), diKenanga)).rejects.toMatchObject({ code: 'HC014' });
+    await expect(lewati(a.orang.warga, k, a.orang.warga)).rejects.toThrow(/row-level security/);
+    await lewati(a.orang.pengepul, k, a.orang.warga);
+    expect((await sebagai(a.orang.warga, (q) => q`select 1 from lewat where kunjungan_id = ${k}`)).length).toBe(1);
+  });
+  it('urutan rute terbuka untuk warga gangnya saja', async () => {
+    const melati = await kunjunganMelati(a.wilayahId);
+    expect((await sebagai(a.orang.warga, (q) => q`select * from rute_kunjungan(${melati})`)).length).toBe(3);
+    const mawar = await kunjungan('Gang Mawar');
+    expect((await sebagai(a.orang.warga, (q) => q`select * from rute_kunjungan(${mawar})`)).length).toBe(0);
+  });
+  it('nota tetangga tidak bisa disetujui', async () => {
+    const tetangga = await ratna();
+    const nota = await sistem(async (q) => (await q<{ id: string }>`select id from setoran where warga_id = ${tetangga} limit 1`)[0]!.id);
+    expect((await sebagai(a.orang.warga, (q) => q<{ ya: boolean }>`select setujui_nota(${nota}, ${kini}) as ya`))[0]!.ya).toBe(false);
+  });
+  it('pengumuman hanya ditulis pengelola, dan permintaan kerja sama tidak terbaca siapa pun', async () => {
+    await expect(sebagai(a.orang.warga, (q) => q`insert into pengumuman (wilayah_id, isi, dibuat, sampai) values (${a.wilayahId}, 'Uji pengumuman', ${kini}, ${rabu}::date)`)).rejects.toThrow(/row-level security/);
+    expect((await sebagai(a.orang.pengelola, (q) => q`select 1 from pengumuman where wilayah_id = ${b.wilayahId}`)).length).toBe(0);
+    for (const id of Object.values(a.orang)) await expect(sebagai(id, (q) => q`select * from permintaan_kerja_sama`)).rejects.toThrow(/permission denied/);
+  });
+});
+
 describe('ruang contoh', () => {
   it('punya riwayat delapan minggu dengan satu minggu tidak datang dan satu minggu diganti', async () => {
     const baris = await sebagai(a.orang.warga, (q) => q<{ tanggal: string; datang: boolean; diganti: boolean }>`

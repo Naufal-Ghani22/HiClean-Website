@@ -3,14 +3,14 @@ import { sebagai } from '../db/index.ts';
 import type { Pengguna } from '../sesi.ts';
 import { hargaPengepul, type Kunjungan } from './umum.ts';
 
-export interface PerhentianRute extends Kunjungan { rumah: number; kantong: number; sudah: number; rupiah: number; jumlah_rumah: number }
-export interface RumahRute { id: string; nama: string; no_rumah: number; kantong: number | null; jenis: string; setoran_id: string | null; total: number | null }
+export interface PerhentianRute extends Kunjungan { berlokasi: boolean; rumah: number; kantong: number; sudah: number; rupiah: number; jumlah_rumah: number }
+export interface RumahRute { id: string; nama: string; no_rumah: number; kantong: number | null; jenis: string; setoran_id: string | null; total: number | null; patokan: string; bantu: boolean; titip: number | null; catatan: string; lewat: string | null }
 
 /** Semua kunjungan milik pengepul mulai hari ini, termasuk gang yang belum ada tandanya. */
 export async function ruteDepan(p: Pengguna): Promise<PerhentianRute[]> {
   return sebagai(p.id, (q) => q<PerhentianRute>`
     select k.id, k.gang_id, g.nama as gang, g.jumlah_rumah, k.tanggal::text, k.jam::text, k.pengepul_id, b.nama as pengepul, t.nama as pengepul_tetap,
-      k.pengepul_id <> k.pengepul_tetap_id as diganti, k.berhalangan_pada, k.tiba_pada, k.selesai_pada,
+      k.pengepul_id <> k.pengepul_tetap_id as diganti, k.berhalangan_pada, k.konfirmasi_pada, k.alasan, k.tiba_pada, k.tiba_jarak_m, k.selesai_pada, g.lat is not null as berlokasi,
       (select count(*)::int from tanda_ada a where a.kunjungan_id = k.id and a.kantong > 0) as rumah,
       (select coalesce(sum(a.kantong), 0)::int from tanda_ada a where a.kunjungan_id = k.id) as kantong,
       (select count(*)::int from setoran s where s.kunjungan_id = k.id) as sudah,
@@ -22,21 +22,25 @@ export async function ruteDepan(p: Pengguna): Promise<PerhentianRute[]> {
 
 export async function isiGang(p: Pengguna, kunjunganId: string) {
   return sebagai(p.id, async (q) => {
-    const [k] = await q<Kunjungan & { jumlah_rumah: number; pengepul_tetap_id: string }>`
+    const [k] = await q<Kunjungan & { jumlah_rumah: number; pengepul_tetap_id: string; berlokasi: boolean }>`
       select k.id, k.gang_id, g.nama as gang, g.jumlah_rumah, k.tanggal::text, k.jam::text, k.pengepul_id, b.nama as pengepul, t.nama as pengepul_tetap,
-        k.pengepul_tetap_id, k.pengepul_id <> k.pengepul_tetap_id as diganti, k.berhalangan_pada, k.tiba_pada, k.selesai_pada
+        k.pengepul_tetap_id, k.pengepul_id <> k.pengepul_tetap_id as diganti, k.berhalangan_pada, k.konfirmasi_pada, k.alasan, k.tiba_pada, k.tiba_jarak_m, k.selesai_pada, g.lat is not null as berlokasi
       from kunjungan k join gang g on g.id = k.gang_id join profil b on b.id = k.pengepul_id join profil t on t.id = k.pengepul_tetap_id
       where k.id = ${kunjunganId} and k.pengepul_id = ${p.id}`;
     if (!k) return null;
     const rumah = await q<RumahRute>`
-      select w.id, w.nama, w.no_rumah, a.kantong, s.id as setoran_id, s.total,
+      select w.id, w.nama, w.no_rumah, w.patokan, a.kantong, coalesce(a.bantu_angkat, false) as bantu, a.titip_no as titip, coalesce(a.catatan, '') as catatan,
+        l.alasan as lewat, s.id as setoran_id, s.total,
         coalesce((select string_agg(j.nama, ', ' order by j.urutan) from jenis_barang j where j.id = any(a.jenis_perkiraan)), '') as jenis
       from profil w left join tanda_ada a on a.warga_id = w.id and a.kunjungan_id = ${k.id}
-        left join setoran s on s.warga_id = w.id and s.kunjungan_id = ${k.id}
+        left join setoran s on s.warga_id = w.id and s.kunjungan_id = ${k.id} left join lewat l on l.warga_id = w.id and l.kunjungan_id = ${k.id}
       where w.gang_id = ${k.gang_id} and w.peran = 'warga' and (w.aktif or s.id is not null) order by w.no_rumah`;
     return { kunjungan: k, rumah };
   });
 }
+
+/** Rumah yang masih harus didatangi, urut nomor supaya petugas cukup berjalan sekali. */
+export const rumahTujuan = (rumah: RumahRute[]): RumahRute[] => rumah.filter((r) => r.kantong && !r.setoran_id && !r.lewat);
 
 /** Harga memakai daftar pengepul tetap gang itu, jadi warga menerima harga yang sudah mereka lihat walaupun petugasnya diganti. */
 export async function bahanTimbang(p: Pengguna, kunjunganId: string, wargaId: string) {

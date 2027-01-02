@@ -12,6 +12,8 @@ export const hari = z.coerce.number().int().min(1).max(7);
 export const jam = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Pilih jam jemput.');
 export const uuid = z.uuid('Pilihan tidak dikenal.');
 export const rupiahPerKg = z.coerce.number('Isi harga dengan angka.').int('Isi harga tanpa koma.').min(0, 'Harga tidak boleh minus.').max(1_000_000, 'Harga terlalu besar.');
+export const alasan = z.string().trim().min(3, 'Tulis alasannya, minimal 3 huruf.').max(80, 'Alasan paling panjang 80 huruf.');
+export const titik = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) });
 
 /** Mengambil pesan salah pertama beserta nama kolomnya. */
 export function salahPertama(g: z.ZodError): { pesan: string; salah?: string } {

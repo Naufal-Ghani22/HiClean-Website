@@ -10,7 +10,7 @@ export default async function Akun() {
   return (
     <>
       <KepalaHalaman judul={p.nama} keterangan={`${p.nama_gang} No. ${p.no_rumah} | ${p.nama_wilayah}`} />
-      <PengaturanAkun nama={p.nama} contoh={p.contoh} />
+      <PengaturanAkun nama={p.nama} contoh={p.contoh} patokan={p.patokan} />
     </>
   );
 }

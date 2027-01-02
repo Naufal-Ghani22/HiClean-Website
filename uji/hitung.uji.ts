@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bacaBerat, kg, rupiah, subtotal } from '../lib/angka.ts';
 import { bacaStatus, masihBisaMenandai } from '../lib/kunjungan.ts';
-import { batasTanda, berikutnya, hariKe, hariTanggal, jamIndo, sebutHari, sekarangContoh, tambahHari, tanggalWib, waktuWib } from '../lib/waktu.ts';
+import { batasTanda, berikutnya, hariKe, hariTanggal, jamIndo, namaPilihan, sebutHari, sekarangContoh, tambahHari, tanggalWib, waktuWib } from '../lib/waktu.ts';
 
 describe('uang dan berat', () => {
   it('menghitung nota contoh di proposal: 4 + 1,5 + 2 kg = Rp17.000', () => {
@@ -37,6 +37,9 @@ describe('waktu WIB', () => {
     expect(sebutHari('2027-01-06', '2027-01-06')).toBe('hari ini');
     expect(sebutHari('2027-01-09', '2027-01-06')).toBe('Sabtu');
     expect(hariTanggal('2027-01-06')).toBe('Rabu, 6 Januari');
+    expect(namaPilihan('2027-01-06', '2027-01-05')).toBe('Besok');
+    expect(namaPilihan('2027-01-09', '2027-01-05')).toBe('Sab, 9 Jan');
+    expect(namaPilihan('2027-01-02', '2027-01-05')).toBe('Sab, 2 Jan');
   });
   it('menutup tanda pukul 20.00 malam sebelumnya', () => {
     expect(batasTanda('2027-01-06').toISOString()).toBe('2027-01-05T13:00:00.000Z');

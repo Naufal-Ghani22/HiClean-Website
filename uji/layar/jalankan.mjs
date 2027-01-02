@@ -7,23 +7,28 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdir, rm } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
-const PORT = 3299;
+// Kelompok bisa dijalankan bersamaan di port berbeda: PORT_UJI=3301 npm run uji:layar -- utama
+const PORT = Number(process.env.PORT_UJI ?? 3299);
+const DATA = `.data/uji-${PORT}`;
 const alamat = process.env.ALAMAT ?? `http://localhost:${PORT}`;
-const HASIL = 'uji/layar/hasil';
+const HASIL = `uji/layar/hasil/${PORT}`;
 const mulai = Date.now();
 await rm(HASIL, { recursive: true, force: true });
 await mkdir(HASIL, { recursive: true });
 
 let server;
 if (!process.env.ALAMAT) {
-  await rm('.data/uji', { recursive: true, force: true });
+  await rm(DATA, { recursive: true, force: true });
   server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(PORT)], {
-    env: { ...process.env, HICLEAN_DATA: '.data/uji', HICLEAN_HTTP: '1', NEXT_TELEMETRY_DISABLED: '1' }, stdio: ['ignore', 'ignore', 'inherit'],
+    env: { ...process.env, HICLEAN_DATA: DATA, HICLEAN_HTTP: '1', NEXT_TELEMETRY_DISABLED: '1' }, stdio: ['ignore', 'ignore', 'inherit'],
   });
   for (let i = 0; i < 60; i++) { if (await fetch(alamat).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 500)); }
+  // Basis data kosong dibuat saat pertama kali dibutuhkan. Ditunggu di sini supaya tidak terhitung sebagai langkah pengguna.
+  await fetch(`${alamat}/daftar?kode=SIAPKAN`);
 }
 
-const buka = { args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] };
+// Mesin tanpa kartu grafis, misalnya server CI, memakai GPU tiruan: GPU_TIRUAN=1
+const buka = { args: process.env.GPU_TIRUAN ? ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] : [] };
 const peramban = process.env.PERAMBAN ? await chromium.launch({ ...buka, executablePath: process.env.PERAMBAN })
   : await chromium.launch({ ...buka, channel: 'chrome' }).catch(() => chromium.launch({ ...buka, channel: 'msedge' }));
 
@@ -53,9 +58,8 @@ async function masuk(p, akun, sandi, tuju) {
 }
 async function pindahWaktu(p, nama) {
   await tekan(p, /^Atur ruang contoh/);
-  await p.getByRole('button', { name: nama }).click();
+  await Promise.all([p.waitForResponse((r) => r.request().method() === 'POST' && r.ok()), p.getByRole('button', { name: nama }).click()]);
   await p.getByRole('dialog').waitFor({ state: 'hidden' });
-  await p.waitForLoadState('networkidle');
 }
 const periksaAxe = async (p) => {
   await p.evaluate(axe.source);
@@ -79,8 +83,11 @@ const KELOMPOK = {
     cek(await diAlamat(p, '/pengepul'), 'waktu maju ke Rabu pagi sebagai pengepul');
     await tekan(p, 'Tiba di Gang Melati');
     cek(await diAlamat(p, '/pengepul/gang/*'), 'pengepul mencatat tiba');
-    await p.getByRole('link', { name: /No\. 7, Mbak Sari/ }).first().click();
+    // Rumah berikutnya tampil sebagai kartu, rumah lain sebagai baris.
+    const barisSari = p.getByRole('link', { name: /No\. 7, Mbak Sari/ });
+    await (await barisSari.count() ? barisSari.first() : p.getByRole('link', { name: 'Timbang' }).first()).click();
     await diAlamat(p, '/timbang/*');
+    cek(await ada(p, 'No. 7, Mbak Sari'), 'layar timbang terbuka untuk rumah yang benar');
     for (const [j, kg] of [['Kardus', '4'], ['Botol plastik', '1,5'], ['Besi', '2']]) await p.getByLabel(new RegExp(`^${j}`)).fill(kg);
     cek(await ada(p, 'Rp17.000'), 'total dihitung sambil mengetik: 4 + 1,5 + 2 kg = Rp17.000');
     await p.getByLabel(/^Kardus/).fill('empat');
@@ -100,15 +107,16 @@ const KELOMPOK = {
     const p = await halaman(1280);
     const unik = Math.random().toString(36).slice(2, 8);
     await ke(p, '/daftar/rt');
-    for (const [l, v] of [['Nama wilayah', 'RT 09 Uji'], ['Kota', 'Surabaya'], ['Nama kamu', 'Bu Uji'], ['Nama akun', `rt.${unik}`], ['Kata sandi', 'sandi-uji-1']]) await p.getByLabel(l, { exact: true }).fill(v);
+    for (const [l, v] of [['Nama wilayah', 'RT 09 Uji'], ['Kota', 'Surabaya'], ['Nama panggilanmu', 'Bu Uji'], ['Nama akun', `rt.${unik}`], ['Kata sandi', 'sandi-uji-1']]) await p.getByLabel(l, { exact: true }).fill(v);
     await tekan(p, 'Daftarkan RT');
     cek(await diAlamat(p, '/rt'), 'RT baru mendaftar');
-    await ke(p, '/rt/warga');
+    cek(await ada(p, /0 dari 5 langkah/), 'RT baru dipandu lima langkah');
+    await ke(p, '/rt/petugas');
     await tekan(p, 'Tambah pengepul');
     for (const [l, v] of [['Nama panggilan', 'Pak Uji'], ['Nama akun', `pak.${unik}`], ['Kata sandi awal', 'sandi-uji-2']]) await p.getByRole('dialog').getByLabel(l).fill(v);
     await tekan(p, 'Buat akun');
     cek(await ada(p, 'Pak Uji'), 'pengelola membuat akun pengepul');
-    await ke(p, '/rt');
+    await ke(p, '/rt/gang');
     await tekan(p, 'Tambah gang');
     await p.getByLabel('Nama gang').fill('Gang Uji');
     await p.getByLabel('Jumlah rumah').fill('10');
@@ -116,6 +124,7 @@ const KELOMPOK = {
     await p.getByRole('dialog').waitFor({ state: 'hidden' });
     await tekan(p, /^Atur Gang Uji/);
     const lusa = ((new Date(Date.now() + 7 * 3600e3).getUTCDay() + 1) % 7) + 1;
+    await p.getByRole('dialog').getByRole('tab', { name: 'Jadwal' }).click();
     await p.getByRole('dialog').getByText(['', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'][lusa], { exact: true }).click();
     await tekan(p, 'Simpan jadwal');
     await p.getByRole('dialog').waitFor({ state: 'hidden' });
@@ -128,8 +137,9 @@ const KELOMPOK = {
     const kode = (await p.getByRole('dialog').locator('b.select-all').textContent()).trim();
 
     const w = await halaman();
-    await ke(w, `/daftar?kode=${kode}`);
+    await ke(w, `/daftar?kode=${kode}&rumah=5`);
     cek(await ada(w, 'Gang Uji'), 'kode gang dikenali di halaman daftar');
+    cek(await w.getByLabel('Nomor rumah').inputValue() === '5', 'nomor rumah dari QR stiker langsung terisi');
     for (const [l, v] of [['Nama panggilan', 'Warga Uji'], ['Nomor rumah', '11'], ['Nama akun', `w.${unik}`], ['Kata sandi', 'sandi-uji-3']]) await w.getByLabel(l, { exact: true }).fill(v);
     await tekan(w, 'Daftar');
     cek(await ada(w, /sampai 10/), 'nomor rumah di luar gang ditolak');
@@ -204,13 +214,95 @@ const KELOMPOK = {
     await Promise.all([p, w].map((x) => x.context().close()));
   },
 
+  /** Yang baru di lapangan: kepastian petugas, bantu angkat, peta, rumah dilewati, kas, pengumuman, kerja sama. */
+  async lapangan() {
+    const p = await halaman();
+    await masuk(p, 'juri.pengepul', 'hiclean2027', '/pengepul');
+    await tekan(p, 'Ya, aku datang');
+    cek(await ada(p, 'Ternyata tidak bisa') || await ada(p, /sudah memastikan|sudah tahu/), 'pengepul memastikan datang');
+    await ke(p, '/pengepul/rute');
+    await p.getByRole('button', { name: /Gang Kenanga/ }).first().click();
+    cek(await ada(p, /08\.00 \|/), 'label gang di peta memilih perhentian');
+    await p.getByRole('button', { name: 'Lihat dari atas' }).click();
+    cek(await p.getByRole('button', { name: 'Lihat miring' }).isVisible(), 'sudut peta bisa diganti');
+    const warnaPeta = await p.locator('canvas').first().evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 4004) s.add(`${d[i]},${d[i + 1]},${d[i + 2]}`); return s.size; });
+    cek(warnaPeta > 8, `peta benar-benar tergambar (${warnaPeta} warna)`);
+
+    const w = await halaman();
+    await ke(w, '/coba'); await w.locator('button[value=warga]').click(); await diAlamat(w, '/warga');
+    await tekan(w, 'Ada barang');
+    const d = w.getByRole('dialog');
+    await d.getByText('Kardus', { exact: true }).click();
+    const bantu = d.getByText(/Bantu angkat/).first();
+    if (await bantu.count()) await bantu.click();
+    await d.locator('button').filter({ hasText: /^(Tandai|Simpan)/ }).click();
+    cek(await ada(w, 'kantong ditandai'), 'warga menandai dan meminta bantu angkat');
+    await tekan(w, 'Maju ke Rabu pagi'); await diAlamat(w, '/pengepul');
+    await tekan(w, 'Tiba di Gang Melati'); await diAlamat(w, '/pengepul/gang/*');
+    cek(await ada(w, /angkat/i), 'permintaan bantu angkat sampai ke pengepul');
+
+    const r = await halaman(1280);
+    await ke(r, '/coba'); await r.locator('button[value=pengelola]').click(); await diAlamat(r, '/rt');
+    await tekan(r, 'Lihat');
+    const sebelum = await r.getByRole('dialog').getByRole('listitem').count();
+    await r.getByRole('dialog').getByRole('button', { name: /^Terima uang dari/ }).first().click();
+    await r.waitForFunction((n) => document.querySelectorAll('dialog[open] li').length === n - 1, sebelum).catch(() => {});
+    cek(await r.getByRole('dialog').getByRole('listitem').count() === sebelum - 1, 'uang kas diterima dan keluar dari daftar tunggu');
+    await ke(r, '/rt/gang');
+    await tekan(r, 'Tulis');
+    await r.getByRole('dialog').locator('textarea').fill('Sabtu ada kerja bakti, kumpul pukul 06.00.');
+    await r.getByRole('dialog').locator('button[type=submit]').click();
+    cek(await ada(r, 'Sabtu ada kerja bakti, kumpul pukul 06.00.'), 'pengumuman terpasang');
+
+    const m = await halaman();
+    await ke(m, '/mitra?segmen=pemda');
+    for (const [l, v] of [['Nama', 'Bu Uji'], ['Kawasan atau instansi', 'Dinas Uji'], ['Nomor WA atau email', 'x']]) await m.getByLabel(l, { exact: true }).fill(v);
+    await tekan(m, 'Kirim permintaan');
+    cek(await ada(m, /bisa dihubungi/), 'kontak yang terlalu pendek ditolak');
+    await m.getByLabel('Nomor WA atau email', { exact: true }).fill('uji@contoh.id');
+    await tekan(m, 'Kirim permintaan');
+    cek(await ada(m, 'Permintaanmu tersimpan'), 'permintaan kerja sama tersimpan');
+    await ke(m, '/cara-kerja');
+    cek(new URL(m.url()).pathname === '/', 'alamat lama diarahkan ke halaman depan');
+    await Promise.all([p, w, r, m].map((x) => x.context().close()));
+  },
+
+  /** Halaman muka: bilah yang berubah saat digulir, menu HP, panggung peran, dan semua fotonya. */
+  async muka() {
+    const [p, h] = await Promise.all([halaman(1280), halaman(390)]);
+    await ke(p, '/');
+    const pil = p.locator('header > div').first();
+    const lebar = async () => (await pil.boundingBox()).width;
+    const semula = await lebar();
+    await p.evaluate(() => scrollTo(0, innerHeight * 1.5));
+    await p.waitForFunction((l) => document.querySelector('header > div').getBoundingClientRect().width < l - 100, semula).catch(() => {});
+    cek(await lebar() < semula - 100, 'bilah atas menyusut menjadi pil setelah digulir');
+    cek(await p.locator('header a[aria-current=location]').innerText() === 'Cara kerja', 'menu menandai bagian yang sedang dibaca');
+    await p.locator('#aplikasi').getByRole('button', { name: 'Pengelola RT', exact: true }).click();
+    await p.waitForFunction(() => document.querySelector('#aplikasi button[aria-pressed=true]')?.textContent === 'Pengelola RT').catch(() => {});
+    cek(await p.locator('#aplikasi button[aria-pressed=true]').innerText() === 'Pengelola RT', 'panggung peran berpindah ke pengelola');
+    await p.getByRole('button', { name: 'Tempel posternya' }).click();
+    cek(await ada(p, /memindai kode QR/), 'langkah pengelola RT bisa dibuka');
+    for (let y = 0; y < await p.evaluate(() => document.documentElement.scrollHeight); y += 800) { await p.evaluate((t) => scrollTo(0, t), y); await p.waitForTimeout(120); }
+    await p.waitForFunction(() => [...document.images].every((g) => g.complete)).catch(() => {});
+    const rusak = await p.evaluate(() => [...document.images].filter((g) => g.getClientRects().length && !g.naturalWidth).map((g) => g.src));
+    cek(!rusak.length, `semua gambar halaman muka termuat ${rusak.join(' ')}`);
+
+    await ke(h, '/');
+    await tekan(h, 'Buka menu');
+    await h.locator('#menu-hp').getByRole('link', { name: 'Tentang' }).click();
+    cek(await diAlamat(h, '/tentang'), 'menu HP membuka halaman lain');
+    cek(await h.getByRole('button', { name: 'Buka menu' }).isVisible(), 'menu HP tertutup setelah pindah halaman');
+    await Promise.all([p, h].map((x) => x.context().close()));
+  },
+
   /** Setiap layar pada empat lebar: tidak meluber, tidak ada tautan mati, lolos pemeriksaan axe (WCAG AA). */
   async tampilan() {
-    const umum = ['/', '/masuk', '/daftar', '/daftar/rt', '/coba', '/tidak-ada'];
+    const umum = ['/', '/masuk', '/daftar', '/daftar/rt', '/coba', '/paket', '/mitra', '/tentang', '/privasi', '/ketentuan', '/kredit', '/tidak-ada'];
     const peran = {
-      warga: ['/warga', '/warga/nota', '/warga/riwayat', '/warga/akun'],
-      pengepul: ['/pengepul', '/pengepul/rekap', '/pengepul/harga', '/pengepul/akun'],
-      pengelola: ['/rt', '/rt/riwayat', '/rt/harga', '/rt/warga', '/rt/laporan', '/rt/akun'],
+      warga: ['/warga', '/warga/nota', '/warga/gang', '/warga/riwayat', '/warga/akun'],
+      pengepul: ['/pengepul', '/pengepul/rute', '/pengepul/rekap', '/pengepul/harga', '/pengepul/akun'],
+      pengelola: ['/rt', '/rt/gang', '/rt/petugas', '/rt/riwayat', '/rt/harga', '/rt/warga', '/rt/laporan', '/rt/akun'],
     };
     const tautan = new Set();
     await Promise.all([['umum', umum], ...Object.entries(peran)].map(async ([siapa, jalur]) => {
@@ -235,11 +327,13 @@ const KELOMPOK = {
         // Tautan di dalam aplikasi ikut dibuka sekali, satu contoh untuk setiap pola alamat.
         for (const h of await p.locator('a[href^="/"]').evaluateAll((e) => e.map((x) => x.getAttribute('href').split('#')[0]))) {
           const pola = h.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '*').split('?')[0];
-          if (!h || h.includes('/unduh') || tautan.has(siapa + pola)) continue;
+          // Halaman publik diperiksa oleh kelompok umum, jadi tidak diulang untuk tiap peran.
+          const milik = siapa === 'umum' || h.startsWith(peran[siapa][0]) || /^\/(poster|stiker)\//.test(h);
+          if (!h || !milik || h.includes('/unduh') || tautan.has(siapa + pola)) continue;
           tautan.add(siapa + pola); if (!sudah.has(h) && !jalur.includes(h)) antre.push(h);
         }
       }
-      const lembar = { warga: ['/warga', 'Ada barang'], pengelola: ['/rt', /^Atur Gang Melati/], pengepul: ['/pengepul', /^Atur ruang contoh/] }[siapa];
+      const lembar = { warga: ['/warga', 'Ada barang'], pengelola: ['/rt/gang', /^Atur Gang Melati/], pengepul: ['/pengepul', /^Atur ruang contoh/] }[siapa];
       if (lembar) {
         await p.setViewportSize({ width: 390, height: 844 });
         await ke(p, lembar[0]);
@@ -263,7 +357,7 @@ const KELOMPOK = {
 const pilih = process.argv.slice(2).filter((k) => KELOMPOK[k]);
 await Promise.all((pilih.length ? pilih : Object.keys(KELOMPOK)).map((k) => KELOMPOK[k]().catch(async (e) => { await Promise.all(peramban.contexts().flatMap((c) => c.pages()).map((x, i) => x.screenshot({ path: `${HASIL}/gagal-${k}-${i}.png` }).catch(() => {}))); cek(false, `${k} berhenti: ${e.message.split('\n').slice(0, 4).join(' ')}`); })));
 await peramban.close();
-if (server) { if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(server.pid), '/t', '/f']); else server.kill(); await rm('.data/uji', { recursive: true, force: true, maxRetries: 5 }).catch(() => {}); }
+if (server) { if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(server.pid), '/t', '/f']); else server.kill(); await rm(DATA, { recursive: true, force: true, maxRetries: 5 }).catch(() => {}); }
 const gagal = catatan.filter((c) => !c.ya);
 console.log(`\n${catatan.length - gagal.length} lulus, ${gagal.length} gagal, ${Math.round((Date.now() - mulai) / 1000)} detik`);
 process.exit(gagal.length ? 1 : 0);

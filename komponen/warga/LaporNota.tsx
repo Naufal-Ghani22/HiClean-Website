@@ -33,10 +33,8 @@ export function LaporNota({ setoran, laporan }: { setoran: string; laporan: Nota
     );
   }
   return (
-    <section>
-      <h2 className="text-[23px]">Cocokkan dulu</h2>
-      <p className="mt-2 max-w-[42ch] text-abu">Bandingkan berat dan uangnya dengan yang kamu terima. Kalau berbeda, pengelola RT bisa membantu memeriksanya.</p>
-      <button type="button" onClick={() => setBuka(true)} className={tombol('lembut', 'besar', 'mt-5 w-full lg:w-auto')}>Ada yang tidak cocok</button>
+    <>
+      <button type="button" onClick={() => setBuka(true)} className={tombol('lembut')}>Ada yang tidak cocok</button>
       <Lembar buka={buka} tutup={() => setBuka(false)} judul="Apa yang tidak cocok?">
         <form action={kirim} className="grid gap-5">
           <input type="hidden" name="setoran" value={setoran} />
@@ -54,6 +52,6 @@ export function LaporNota({ setoran, laporan }: { setoran: string; laporan: Nota
           <TombolKirim proses="Mengirim">Kirim ke pengelola RT</TombolKirim>
         </form>
       </Lembar>
-    </section>
+    </>
   );
 }
