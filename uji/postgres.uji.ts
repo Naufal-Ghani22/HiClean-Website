@@ -18,7 +18,7 @@ beforeAll(async () => {
   server = new PGLiteSocketServer({ db: await PGlite.create(), port: PORT, host: '127.0.0.1' });
   await server.start();
   db = await penggerakPostgres(ALAMAT);
-  expect(await pasangMigrasi(db)).toHaveLength(3);
+  expect(await pasangMigrasi(db)).toHaveLength(5);
   expect(await pasangMigrasi(db)).toHaveLength(0);
   await db.tutup();
   process.env.DATABASE_URL = ALAMAT;
