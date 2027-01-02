@@ -132,6 +132,10 @@ Tabel `percobaan_masuk` dan `permintaan_kerja_sama` berdiri sendiri. Keduanya ha
 
 Alur kerja tim, letak berkas, dan daftar yang belum selesai ada di [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Foto dan tekstur
+
+Foto di `public/foto` dan tekstur maket di `public/tekstur` berasal dari fotografer dan pembuat tekstur berlisensi terbuka. Nama pembuat, lisensi, dan tautan sumbernya ada di halaman `/kredit` dan `public/foto/KREDIT.md`. Gambar HP dan laptop di `public/mockup` dirender sendiri dengan Blender dari layar aplikasinya.
+
 ## Penggunaan AI
 
 Konsep dan aturan jemputnya berasal dari tim. Kode, teks antarmuka, dan rancangan visualnya dikerjakan dengan bantuan asisten AI, termasuk Claude lewat Claude Code, lalu diperiksa oleh anggota tim. Tidak ada foto atau ilustrasi buatan AI di aplikasi ini.

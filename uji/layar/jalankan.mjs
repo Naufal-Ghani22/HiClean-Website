@@ -267,9 +267,38 @@ const KELOMPOK = {
     await Promise.all([p, w, r, m].map((x) => x.context().close()));
   },
 
+  /** Halaman muka: bilah yang berubah saat digulir, menu HP, panggung peran, dan semua fotonya. */
+  async muka() {
+    const [p, h] = await Promise.all([halaman(1280), halaman(390)]);
+    await ke(p, '/');
+    const pil = p.locator('header > div').first();
+    const lebar = async () => (await pil.boundingBox()).width;
+    const semula = await lebar();
+    await p.evaluate(() => scrollTo(0, innerHeight * 1.5));
+    await p.waitForFunction((l) => document.querySelector('header > div').getBoundingClientRect().width < l - 100, semula).catch(() => {});
+    cek(await lebar() < semula - 100, 'bilah atas menyusut menjadi pil setelah digulir');
+    cek(await p.locator('header a[aria-current=location]').innerText() === 'Cara kerja', 'menu menandai bagian yang sedang dibaca');
+    await p.locator('#aplikasi').getByRole('button', { name: 'Pengelola RT', exact: true }).click();
+    await p.waitForFunction(() => document.querySelector('#aplikasi button[aria-pressed=true]')?.textContent === 'Pengelola RT').catch(() => {});
+    cek(await p.locator('#aplikasi button[aria-pressed=true]').innerText() === 'Pengelola RT', 'panggung peran berpindah ke pengelola');
+    await p.getByRole('button', { name: 'Tempel posternya' }).click();
+    cek(await ada(p, /memindai kode QR/), 'langkah pengelola RT bisa dibuka');
+    for (let y = 0; y < await p.evaluate(() => document.documentElement.scrollHeight); y += 800) { await p.evaluate((t) => scrollTo(0, t), y); await p.waitForTimeout(120); }
+    await p.waitForFunction(() => [...document.images].every((g) => g.complete)).catch(() => {});
+    const rusak = await p.evaluate(() => [...document.images].filter((g) => g.getClientRects().length && !g.naturalWidth).map((g) => g.src));
+    cek(!rusak.length, `semua gambar halaman muka termuat ${rusak.join(' ')}`);
+
+    await ke(h, '/');
+    await tekan(h, 'Buka menu');
+    await h.locator('#menu-hp').getByRole('link', { name: 'Tentang' }).click();
+    cek(await diAlamat(h, '/tentang'), 'menu HP membuka halaman lain');
+    cek(await h.getByRole('button', { name: 'Buka menu' }).isVisible(), 'menu HP tertutup setelah pindah halaman');
+    await Promise.all([p, h].map((x) => x.context().close()));
+  },
+
   /** Setiap layar pada empat lebar: tidak meluber, tidak ada tautan mati, lolos pemeriksaan axe (WCAG AA). */
   async tampilan() {
-    const umum = ['/', '/masuk', '/daftar', '/daftar/rt', '/coba', '/paket', '/mitra', '/tentang', '/privasi', '/ketentuan', '/tidak-ada'];
+    const umum = ['/', '/masuk', '/daftar', '/daftar/rt', '/coba', '/paket', '/mitra', '/tentang', '/privasi', '/ketentuan', '/kredit', '/tidak-ada'];
     const peran = {
       warga: ['/warga', '/warga/nota', '/warga/gang', '/warga/riwayat', '/warga/akun'],
       pengepul: ['/pengepul', '/pengepul/rute', '/pengepul/rekap', '/pengepul/harga', '/pengepul/akun'],
