@@ -1,58 +1,24 @@
 'use client';
-import { MapPin } from '@phosphor-icons/react';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useTransition } from 'react';
 import { tiba } from '@/lib/aksi/pengepul';
 import { tombol } from '../dasar/gaya';
 import { useKabar } from '../dasar/Kabar';
 
-export function TombolTiba({ id, gang }: { id: string; gang: string }) {
+/** Lokasi hanya dipakai untuk menghitung jarak ke titik gang. Kalau ditolak atau lama, jam tiba tetap tercatat. */
+const lokasiSekarang = () => new Promise<{ lat: number; lng: number } | undefined>((ya) => {
+  if (!navigator.geolocation) return ya(undefined);
+  navigator.geolocation.getCurrentPosition((p) => ya({ lat: p.coords.latitude, lng: p.coords.longitude }), () => ya(undefined), { enableHighAccuracy: true, timeout: 5000, maximumAge: 30_000 });
+});
+
+export function TombolTiba({ id, gang, pakaiLokasi, rupa = 'utama' }: { id: string; gang: string; pakaiLokasi: boolean; rupa?: 'utama' | 'aksi' }) {
   const [jalan, mulai] = useTransition();
-  const [statusLokasi, setStatusLokasi] = useState<'siap' | 'mencari' | 'tercatat'>('siap');
   const kabari = useKabar();
   const router = useRouter();
-
-  function catatKedatangan() {
-    setStatusLokasi('mencari');
-    mulai(async () => {
-      let koordinat: { lat?: number; lng?: number } | undefined;
-      if (typeof navigator !== 'undefined' && navigator.geolocation) {
-        await new Promise<void>((resolve) => {
-          navigator.geolocation.getCurrentPosition(
-            (pos) => {
-              koordinat = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-              setStatusLokasi('tercatat');
-              resolve();
-            },
-            () => resolve(),
-            { enableHighAccuracy: false, timeout: 1500 },
-          );
-        });
-      }
-      const h = await tiba(id, koordinat);
-      if (h.pesan) kabari(h.pesan, h.ok);
-      if (h.ok) router.push(`/pengepul/gang/${id}`);
-    });
-  }
-
-  return (
-    <div className="grid gap-1.5">
-      <button
-        type="button"
-        disabled={jalan}
-        className={tombol('utama', 'besar', 'w-full')}
-        onClick={catatKedatangan}
-      >
-        {jalan ? 'Memverifikasi & mencatat...' : `Konfirmasi Tiba di ${gang}`}
-      </button>
-      <p className="inline-flex items-center gap-1.5 text-[11px] text-abu">
-        <MapPin size={13} className="text-hutan" />
-        <span>
-          {statusLokasi === 'tercatat'
-            ? 'Koordinat lokasi terverifikasi bersama waktu server'
-            : 'Waktu tiba & verifikasi lokasi dicatat otomatis saat ditekan'}
-        </span>
-      </p>
-    </div>
-  );
+  const catat = () => mulai(async () => {
+    const h = await tiba(id, pakaiLokasi ? await lokasiSekarang() : undefined);
+    if (h.pesan) kabari(h.pesan, h.ok);
+    if (h.ok) router.push(`/pengepul/gang/${id}`);
+  });
+  return <button type="button" disabled={jalan} onClick={catat} className={tombol(rupa, 'besar', 'w-full')}>{jalan ? 'Mencatat kedatangan' : `Tiba di ${gang}`}</button>;
 }
