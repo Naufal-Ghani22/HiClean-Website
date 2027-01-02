@@ -1,6 +1,8 @@
 'use client';
+import Image from 'next/image';
 import { useState, type CSSProperties } from 'react';
 import { kg, rupiah, subtotal } from '@/lib/angka';
+import gudang from '@/public/foto/gudang.webp';
 import { GulungRupiah } from '../dasar/Gulung';
 import { IkonBarang } from '../dasar/IkonBarang';
 
@@ -17,11 +19,13 @@ export function CobaTimbang() {
   const isi = BARANG.map((b, i) => ({ ...b, berat: berat[i]!, uang: berat[i] ? subtotal(berat[i]!, b.harga) : 0 }));
   const total = isi.reduce((a, b) => a + b.uang, 0);
   return (
-    <section aria-labelledby="judul-timbang" className="gradasi-hutan px-5 py-20 text-white sm:px-8 lg:py-28">
-      <div className="mx-auto grid max-w-[1240px] gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-20">
+    <section id="timbang" aria-labelledby="judul-timbang" className="relative overflow-hidden bg-rimba px-5 py-20 text-white sm:px-8 lg:py-32">
+      <div aria-hidden="true" className="foto-geser absolute inset-x-0 -inset-y-[12%]"><Image src={gudang} alt="" fill sizes="100vw" className="object-cover" /></div>
+      <div aria-hidden="true" className="tirai-gudang absolute inset-0" />
+      <div className="relative mx-auto grid max-w-[1240px] gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-20">
         <div>
           <h2 id="judul-timbang" className="max-w-[13ch] text-[clamp(36px,5vw,64px)] leading-[1]">Coba timbang barangmu</h2>
-          <div className="mt-9 grid gap-3 rounded-besar bg-white p-5 text-tinta sm:p-7">
+          <div className="mt-9 grid gap-3 rounded-besar bg-white p-5 text-tinta shadow-[0_40px_80px_-34px_rgb(2_18_12/0.75)] sm:p-7">
             {isi.map((b, i) => (
               <div key={b.nama} className="grid grid-cols-[48px_1fr] items-center gap-x-4">
                 <IkonBarang ikon={b.ikon} className="size-12" />

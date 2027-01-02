@@ -193,3 +193,24 @@ html.huruf-besar :is(main, dialog.lembar) { zoom: 1.14; }
 :root { interpolate-size: allow-keywords; }
 .lipat::details-content { height: 0; overflow: clip; transition: height 0.26s var(--ease-rem), content-visibility 0.26s allow-discrete; }
 .lipat[open]::details-content { height: auto; }
+
+/* Tirai hijau di atas foto. Sisi yang memuat tulisan selalu paling pekat, supaya kontras teks putih terjaga. */
+@layer components {
+  .tirai-petang { background: linear-gradient(180deg, rgb(4 30 21 / 0.42), transparent 22%), linear-gradient(0deg, rgb(5 40 28 / 0.94) 0%, rgb(6 46 32 / 0.4) 30%, transparent 56%), linear-gradient(97deg, rgb(4 34 24 / 0.94) 8%, rgb(5 42 29 / 0.78) 40%, rgb(6 50 34 / 0.08) 74%); }
+  .tirai-siang { background: linear-gradient(0deg, rgb(8 58 40 / 0.62), rgb(10 70 48 / 0.1) 55%, rgb(6 46 32 / 0.16)); }
+  .tirai-peran { background: linear-gradient(0deg, rgb(4 30 21 / 0.7), transparent 38%), linear-gradient(97deg, rgb(4 32 23 / 0.95) 6%, rgb(5 40 28 / 0.84) 42%, rgb(8 58 40 / 0.2) 92%); }
+  .tirai-lapak { background: linear-gradient(0deg, rgb(4 32 26 / 0.98) 6%, rgb(4 32 26 / 0.84) 34%, transparent 64%), linear-gradient(90deg, rgb(4 32 26) 24%, rgb(4 32 26 / 0.72) 44%, rgb(4 32 26 / 0.06) 78%); }
+  .tirai-gudang { background: linear-gradient(104deg, rgb(5 38 27 / 0.95) 10%, rgb(8 60 42 / 0.86) 55%, rgb(12 82 54 / 0.72)); }
+  .tirai-senja { background: linear-gradient(0deg, rgb(5 40 28 / 0.9) 4%, transparent 46%), linear-gradient(96deg, rgb(4 34 24 / 0.94) 8%, rgb(5 44 30 / 0.76) 46%, rgb(8 58 40 / 0.16) 92%); }
+  .foto-samar { opacity: 0.11; mask-image: linear-gradient(transparent, #000 20%, #000 78%, transparent); }
+  @media (width < 1024px) { .tirai-lapak { background: linear-gradient(180deg, rgb(4 32 26 / 0.3), rgb(4 32 26 / 0.1) 26vw, rgb(4 32 26 / 0.62) 74vw, rgb(4 32 26) 98vw); } .tirai-petang { background: linear-gradient(180deg, rgb(4 34 24 / 0.84), rgb(5 42 29 / 0.74) 46%, rgb(5 40 28 / 0.34)); } .tirai-peran { background: linear-gradient(180deg, rgb(4 34 24 / 0.82), rgb(5 42 29 / 0.68)); } }
+}
+/* Foto bergeser lebih lambat dari halamannya, dan mockup naik pelan saat masuk layar. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes foto-geser { from { transform: translateY(-7%); } to { transform: translateY(7%); } }
+    .foto-geser { animation: foto-geser linear both; animation-timeline: view(); }
+    @keyframes naik-pelan { from { opacity: 0; transform: translateY(90px) scale(0.94); } to { opacity: 1; transform: none; } }
+    .naik-pelan { animation: naik-pelan cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-timeline: view(); animation-range: entry 5% cover 42%; }
+  }
+}

@@ -4,72 +4,99 @@ import Image, { type StaticImageData } from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { mulaiContoh } from '@/lib/aksi/contoh';
-import pengelola from '@/public/layar/pengelola.webp';
-import pengepul from '@/public/layar/pengepul.webp';
-import warga from '@/public/layar/warga.webp';
+import fotoPengepul from '@/public/foto/pikap.webp';
+import fotoWarga from '@/public/foto/perumahan.webp';
+import fotoPengelola from '@/public/foto/siang.webp';
+import pengelola from '@/public/mockup/pengelola.webp';
+import pengepul from '@/public/mockup/pengepul.webp';
+import warga from '@/public/mockup/warga.webp';
 import { tombol } from '../dasar/gaya';
 
-const PERAN: { id: string; nama: string; judul: string; isi: string; gambar: StaticImageData }[] = [
-  { id: 'warga', nama: 'Warga', judul: 'Tandai barang sekali ketuk', isi: 'Jadwal minggu ini ada di halaman pertama. Kalau rumahmu kosong, tekan kosong. Pengepulnya tetap lewat.', gambar: warga },
-  { id: 'pengepul', nama: 'Pengepul', judul: 'Rutenya sudah tersusun', isi: 'Tiap pagi jemput, urutan gang dan jumlah kantongnya sudah jelas. Setelah menimbang, totalnya langsung muncul.', gambar: pengepul },
-  { id: 'pengelola', nama: 'Pengelola RT', judul: 'Yang butuh keputusan tampil paling atas', isi: 'Petugas berhalangan, nota yang tidak cocok, sampai uang kas. Sisanya berjalan sendiri sesuai jadwal.', gambar: pengelola },
+const PERAN: { id: string; nama: string; judul: string; isi: string; hp: StaticImageData; foto: StaticImageData }[] = [
+  { id: 'warga', nama: 'Warga', judul: 'Tandai barang sekali ketuk', isi: 'Jadwal minggu ini ada di halaman pertama. Kalau rumahmu kosong, tekan kosong. Pengepulnya tetap lewat.', hp: warga, foto: fotoWarga },
+  { id: 'pengepul', nama: 'Pengepul', judul: 'Rutenya sudah tersusun', isi: 'Tiap pagi jemput, urutan gang dan jumlah kantongnya sudah jelas. Setelah menimbang, totalnya langsung muncul.', hp: pengepul, foto: fotoPengepul },
+  { id: 'pengelola', nama: 'Pengelola RT', judul: 'Yang butuh keputusan tampil paling atas', isi: 'Petugas berhalangan, nota yang tidak cocok, sampai uang kas. Sisanya berjalan sendiri sesuai jadwal.', hp: pengelola, foto: fotoPengelola },
 ];
 
 function Masuk({ id, nama }: { id: string; nama: string }) {
   const { pending } = useFormStatus();
-  return <button name="peran" value={id} disabled={pending} className={tombol('lembut', 'besar', 'mt-6')}>{pending ? 'Menyiapkan ruang' : `Coba jadi ${nama}`}<ArrowRight weight="bold" size={18} className="maju" /></button>;
+  return <button name="peran" value={id} disabled={pending} className={tombol('aksi', 'besar', 'mt-7')}>{pending ? 'Menyiapkan ruang' : `Coba jadi ${nama}`}<ArrowRight weight="bold" size={18} className="maju" /></button>;
 }
 
-const Hp = ({ gambar, nama, utama }: { gambar: StaticImageData; nama: string; utama?: boolean }) => <Image src={gambar} alt={`Layar ${nama} di aplikasi ECOVA`} sizes="360px" priority={utama} className="h-auto w-full" />;
-
-/** Jalur hijau terisi mengikuti gulungan, dan layar di HP berganti saat perannya sampai di tengah. */
+/** Tiga peran di atas foto tempatnya masing-masing. Foto dan HP berganti saat perannya sampai di tengah layar. */
 export function TigaLayar() {
-  const daftar = useRef<HTMLOListElement>(null);
-  const isi = useRef<HTMLSpanElement>(null);
-  const ujung = useRef<HTMLSpanElement>(null);
+  const wadah = useRef<HTMLElement>(null);
+  const langkah = useRef<(HTMLLIElement | null)[]>([]);
+  const isi = useRef<(HTMLSpanElement | null)[]>([]);
+  const panggung = useRef<HTMLDivElement>(null);
   const [aktif, setAktif] = useState(0);
+
   useEffect(() => {
-    const el = daftar.current!;
     let bingkai = 0;
     const hitung = () => {
       bingkai = 0;
-      const r = el.getBoundingClientRect();
-      const t = Math.max(0, Math.min(1, (innerHeight * 0.55 - r.top) / r.height));
-      isi.current!.style.transform = `scaleY(${t})`;
-      ujung.current!.style.transform = `translateY(${t * r.height}px)`;
-      setAktif(Math.min(PERAN.length - 1, Math.floor(t * PERAN.length)));
+      const tengah = innerHeight / 2;
+      let kini = 0;
+      langkah.current.forEach((el, i) => {
+        const r = el!.getBoundingClientRect();
+        if (r.top < tengah) kini = i;
+        isi.current[i]?.style.setProperty('transform', `scaleX(${Math.max(0, Math.min(1, (tengah - r.top) / r.height))})`);
+      });
+      setAktif(kini);
     };
     const gulir = () => { bingkai ||= requestAnimationFrame(hitung); };
+    const geser = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      panggung.current?.style.setProperty('--gx', ((e.clientX / innerWidth) * 2 - 1).toFixed(3));
+      panggung.current?.style.setProperty('--gy', ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
+    };
+    const w = wadah.current!;
     hitung();
     addEventListener('scroll', gulir, { passive: true });
     addEventListener('resize', gulir);
-    return () => { cancelAnimationFrame(bingkai); removeEventListener('scroll', gulir); removeEventListener('resize', gulir); };
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) w.addEventListener('pointermove', geser, { passive: true });
+    return () => { cancelAnimationFrame(bingkai); removeEventListener('scroll', gulir); removeEventListener('resize', gulir); w.removeEventListener('pointermove', geser); };
   }, []);
 
   return (
-    <section id="aplikasi" aria-labelledby="judul-aplikasi" className="scroll-mt-20 bg-white px-5 pt-20 sm:px-8 lg:pt-28">
-      <div className="mx-auto max-w-[1240px]">
-        <h2 id="judul-aplikasi" className="max-w-[16ch] text-[clamp(36px,5vw,64px)] leading-[1]">Tiga orang, satu catatan yang sama</h2>
-        <div className="mt-12 grid lg:mt-0 lg:grid-cols-[1fr_420px] lg:gap-20">
-          <ol ref={daftar} className="relative pl-9 sm:pl-14">
-            <span aria-hidden="true" className="absolute inset-y-0 left-0 w-2 rounded-full bg-garis"><span ref={isi} className="block h-full origin-top rounded-full" style={{ background: 'linear-gradient(#0a3d2c, #1fb25a 70%, #7fe3a4)', transform: 'scaleY(0)' }} /></span>
-            <span ref={ujung} aria-hidden="true" className="absolute top-[-11px] left-[-7px] size-[22px] rounded-full border-[6px] border-hutan bg-white" />
+    <section id="aplikasi" ref={wadah} aria-labelledby="judul-aplikasi" className="relative bg-rimba text-white">
+      <div className="sticky top-0 h-dvh overflow-hidden">
+        {PERAN.map((p, i) => <Image key={p.id} src={p.foto} alt="" aria-hidden="true" fill sizes="100vw" className={`object-cover transition-[opacity,scale] duration-[900ms] ease-rem ${aktif === i ? 'opacity-100' : 'scale-[1.06] opacity-0'}`} />)}
+        <div aria-hidden="true" className="tirai-peran absolute inset-0" />
+        <div ref={panggung} aria-hidden="true" className="absolute inset-y-0 right-[max(3vw,calc((100vw-1240px)/2-20px))] hidden w-[min(46vw,600px)] [perspective:1400px] lg:block">
+          {PERAN.map((p, i) => (
+            <div key={p.id} className="absolute inset-0 grid place-items-center transition-[opacity,transform] duration-700 ease-rem" style={{ opacity: aktif === i ? 1 : 0, transform: `translate3d(0, ${(i - aktif) * 16}%, 0) rotate(${(i - aktif) * 7}deg) scale(${aktif === i ? 1 : 0.92})` }}>
+              <Image src={p.hp} alt="" sizes="520px" className="h-[min(84vh,800px)] w-auto drop-shadow-[0_50px_50px_rgb(2_18_12/0.55)] transition-transform duration-500 ease-out" style={{ transform: 'translateY(2%) rotateY(calc(var(--gx, 0) * 7deg)) rotateX(calc(var(--gy, 0) * -5deg))' }} />
+            </div>
+          ))}
+        </div>
+        <div className="absolute inset-x-0 bottom-7 hidden px-[max(32px,calc((100vw-1240px)/2))] lg:block">
+          <ul className="grid max-w-[520px] grid-cols-3 gap-4">
             {PERAN.map((p, i) => (
-              <li key={p.id} className="pb-14 lg:flex lg:min-h-[78vh] lg:flex-col lg:justify-center lg:pb-0">
-                <p className={`text-[19px] font-bold text-hutan transition-colors duration-300 ${aktif === i ? '' : 'lg:text-abu'}`}>{p.nama}</p>
-                <h3 className={`mt-2 max-w-[15ch] text-[clamp(29px,3.7vw,48px)] transition-colors duration-300 ${aktif === i ? '' : 'lg:text-abu'}`}>{p.judul}</h3>
-                <p className="mt-4 max-w-[42ch] text-[18px] text-abu">{p.isi}</p>
-                <form action={mulaiContoh}><Masuk id={p.id} nama={p.nama} /></form>
-                <div className="mt-8 h-[460px] max-w-[330px] overflow-hidden rounded-t-[38px] border-[9px] border-b-0 border-tinta bg-latar lg:hidden"><Hp gambar={p.gambar} nama={p.nama} /></div>
+              <li key={p.id}>
+                <button type="button" aria-pressed={aktif === i} onClick={() => langkah.current[i]?.scrollIntoView({ block: 'start' })} className={`w-full pt-3 pb-2 text-left text-[15px] font-bold transition-opacity ${aktif === i ? '' : 'opacity-80 hover:opacity-100'}`}>
+                  <span aria-hidden="true" className="mb-2.5 block h-[3px] overflow-hidden rounded-full bg-white/28"><span ref={(el) => { isi.current[i] = el; }} className="block h-full origin-left bg-kuning" style={{ transform: 'scaleX(0)' }} /></span>{p.nama}
+                </button>
               </li>
             ))}
-          </ol>
-          <div className="max-lg:hidden">
-            <div className="sticky top-[calc(50vh-320px)] mx-auto mt-[calc(39vh-340px)] mb-[calc(39vh-340px)] h-[700px] w-[346px] overflow-hidden rounded-[48px] border-[11px] border-tinta bg-latar">
-              {PERAN.map((p, i) => <div key={p.id} aria-hidden={aktif !== i} className="absolute inset-0 bg-latar transition-transform duration-500 ease-rem" style={{ transform: `translateY(${i <= aktif ? 0 : 101}%)` }}><Hp gambar={p.gambar} nama={p.nama} utama={i === 0} /></div>)}
-            </div>
-          </div>
+          </ul>
         </div>
+      </div>
+      <div className="pointer-events-none relative -mt-[100dvh] px-5 sm:px-8 lg:px-[max(32px,calc((100vw-1240px)/2))]">
+        <ol>
+          {PERAN.map((p, i) => (
+            <li key={p.id} ref={(el) => { langkah.current[i] = el; }} className="flex min-h-dvh flex-col justify-center pt-28 pb-10 lg:pt-20 lg:pb-28">
+              {i === 0 && <h2 id="judul-aplikasi" className="mb-10 max-w-[15ch] text-[clamp(36px,4.6vw,62px)] leading-[1] lg:mb-14">Tiga orang, satu catatan yang sama</h2>}
+              <div className="pointer-events-auto max-w-[500px]">
+                <p className="text-[18px] font-bold text-kuning">{p.nama}</p>
+                <h3 className={`mt-2 ${i === 0 ? 'text-[clamp(26px,2.5vw,34px)]' : 'text-[clamp(32px,4.2vw,56px)] leading-[1.02]'}`}>{p.judul}</h3>
+                <p className="mt-4 max-w-[42ch] text-[18px] leading-relaxed text-white/92">{p.isi}</p>
+                <form action={mulaiContoh}><Masuk id={p.id} nama={p.nama} /></form>
+              </div>
+              <Image src={p.hp} alt={`Layar ${p.nama} di aplikasi ECOVA`} sizes="(min-width: 1024px) 1px, 70vw" className="mx-auto mt-10 h-auto w-[min(70vw,290px)] drop-shadow-[0_34px_34px_rgb(2_18_12/0.5)] lg:hidden" />
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

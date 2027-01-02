@@ -1,6 +1,8 @@
 'use client';
+import Image from 'next/image';
 import { useState } from 'react';
 import type { GangArena, RuteArena } from '@/lib/arena';
+import latar from '@/public/foto/petang.webp';
 import { ArenaRute } from '../arena/ArenaRute';
 
 const rumah = (selesai: number[], menandai: number[], jumlah: number) => Array.from({ length: jumlah }, (_, i) => i + 1).filter((n) => n % 5 !== 0)
@@ -31,8 +33,9 @@ export function PetaMuka() {
   const [pilih, setPilih] = useState(3);
   const k = KEJADIAN[pilih] ?? { rupa: 'bg-daun', teks: 'Pak Slamet datang sesuai jadwal.' };
   return (
-    <section aria-labelledby="judul-peta" className="bg-latar px-5 py-20 sm:px-8 lg:py-28">
-      <div className="mx-auto max-w-[1240px]">
+    <section id="rute" aria-labelledby="judul-peta" className="relative scroll-mt-12 overflow-hidden bg-latar px-5 py-20 sm:px-8 lg:py-32">
+      <Image src={latar} alt="" aria-hidden="true" fill sizes="100vw" className="foto-samar object-cover" />
+      <div className="relative mx-auto max-w-[1240px]">
         <div className="grid gap-x-16 gap-y-4 lg:grid-cols-2 lg:items-end">
           <h2 id="judul-peta" className="text-[clamp(36px,5vw,64px)] leading-[1]">Satu rute, terlihat sampai depan rumah</h2>
           <p className="max-w-[46ch] text-[18px] text-abu lg:pb-1.5">Putar rutenya, geser petanya, atau sentuh satu rumah. Rumah kuning ada barangnya, rumah hijau sudah ditimbang.</p>

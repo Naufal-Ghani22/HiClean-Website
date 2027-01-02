@@ -1,11 +1,15 @@
 import { CaretDown } from '@phosphor-icons/react/dist/ssr';
+import Image from 'next/image';
+import { AturSekali } from '@/komponen/muka/AturSekali';
 import { BilahAtas } from '@/komponen/muka/BilahAtas';
 import { Cerita } from '@/komponen/muka/Cerita';
 import { CobaTimbang } from '@/komponen/muka/CobaTimbang';
 import { KakiSitus } from '@/komponen/muka/KakiSitus';
+import { Lapak } from '@/komponen/muka/Lapak';
 import { PaketHarga } from '@/komponen/muka/PaketHarga';
 import { PetaMuka } from '@/komponen/muka/PetaMuka';
 import { TigaLayar } from '@/komponen/muka/TigaLayar';
+import perumahan from '@/public/foto/perumahan.webp';
 
 const TANYA = [
   ['Siapa pengepulnya?', 'Orang yang dipilih dan didaftarkan pengelola RT, biasanya yang memang sudah langganan keliling. Namanya tertulis di jadwal dan di setiap nota.'],
@@ -18,15 +22,18 @@ const TANYA = [
 export default function Muka() {
   return (
     <>
-      <BilahAtas />
+      <BilahAtas foto />
       <main>
         <Cerita />
         <TigaLayar />
         <PetaMuka />
         <CobaTimbang />
+        <AturSekali />
+        <Lapak />
         <PaketHarga />
-        <section id="tanya" aria-labelledby="judul-tanya" className="scroll-mt-20 bg-latar px-5 py-20 sm:px-8 lg:py-28">
-          <div className="mx-auto grid max-w-[1240px] gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
+        <section id="tanya" aria-labelledby="judul-tanya" className="relative scroll-mt-12 overflow-hidden bg-latar px-5 py-20 sm:px-8 lg:py-32">
+          <Image src={perumahan} alt="" aria-hidden="true" fill sizes="100vw" className="foto-samar object-cover" />
+          <div className="relative mx-auto grid max-w-[1240px] gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
             <h2 id="judul-tanya" className="max-w-[10ch] text-[clamp(36px,5vw,64px)] leading-[1]">Yang sering ditanyakan</h2>
             <div className="border-t border-garis">
               {TANYA.map(([t, j]) => (
