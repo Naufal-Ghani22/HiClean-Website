@@ -1,4 +1,4 @@
-# Dokumentasi Basis Data — ECOVA
+# Dokumentasi Basis Data ECOVA
 
 Aplikasi menggunakan **PostgreSQL** (dan **PGlite** otomatis di folder `.data` saat dijalankan secara lokal tanpa server PostgreSQL eksternal). Seluruh tabel diisolasi dalam skema khusus bernama **`hiclean`** agar tidak terekspos secara langsung oleh API publik default.
 
@@ -6,6 +6,8 @@ File migrasi berada di folder `db/migrasi/`:
 1. `001_skema.sql` — Definisi enum, tabel, relasi, dan constraint.
 2. `002_penjaga.sql` — Fungsi dan trigger penjaga integritas bisnis di level database.
 3. `003_hak_akses.sql` — Kebijakan Row Level Security (RLS) per peran pengguna.
+4. `004_lapangan.sql` — Titik gang, bantu angkat, titip, rumah dilewati, kepastian petugas, persetujuan nota, kas gang, dan pengumuman, lengkap dengan penjaga dan hak aksesnya.
+5. `005_kerja_sama.sql` — Permintaan kerja sama dari halaman `/mitra`.
 
 ---
 
@@ -31,6 +33,11 @@ erDiagram
   setoran ||--|{ setoran_item : berisi
   jenis_barang ||--o{ setoran_item : ditimbang
   setoran ||--o| laporan : dipersoalkan
+  kunjungan ||--o{ lewat : melewati
+  profil ||--o{ lewat : dilewati
+  gang ||--o{ kas_gang : menyimpan
+  setoran ||--o| kas_gang : disedekahkan
+  wilayah ||--o{ pengumuman : mengabarkan
 ```
 
 ---
@@ -55,6 +62,12 @@ Enum peran: `peran = ('warga', 'pengepul', 'pengelola')`.
 | `setoran` | Header nota transaksi tunai hasil penimbangan warga pada satu `kunjungan`. | `id`, `kunjungan_id`, `warga_id`, `pengepul_id`, `nomor`, `total`, `dibayar_pada`, `dibuka_pada`. |
 | `setoran_item` | Rincian berat dan harga per material dalam satu `setoran`. | `id`, `setoran_id`, `jenis_id`, `berat_kg`, `harga_per_kg`, `subtotal` (*generated column*: `round(berat_kg * harga_per_kg)`). |
 | `laporan` | Pengaduan selisih nota oleh warga dan tanggapan pengelola. | `id`, `setoran_id` (unik), `hal` (`berat`, `harga`, `uang`, `lainnya`), `isi`, `tanggapan`, `selesai_pada`. |
+| `lewat` | Rumah yang sudah menandai tetapi tidak jadi dijemput. | `kunjungan_id`, `warga_id`, `alasan`. Terhapus sendiri kalau rumahnya akhirnya ditimbang. |
+| `kas_gang` | Uang masuk dari sedekah warga dan uang keluar untuk keperluan gang. | `gang_id`, `setoran_id`, `jumlah` (positif masuk, negatif keluar), `keperluan`, `diterima_pada`. Saldo hanya menghitung uang yang sudah diterima pengelola. |
+| `pengumuman` | Kabar dari pengelola untuk semua warga atau satu gang. | `wilayah_id`, `gang_id` (kosong berarti semua), `isi`, `sampai`. |
+| `permintaan_kerja_sama` | Isian halaman `/mitra`. | `segmen`, `nama`, `instansi`, `kontak`, `kebutuhan`. Tidak terbaca oleh akun mana pun di aplikasi. |
+
+Kolom tambahan dari `004`: `gang.lat` dan `gang.lng`, `profil.patokan`, `kunjungan.konfirmasi_pada`, `alasan`, dan `tiba_jarak_m`, `tanda_ada.bantu_angkat`, `titip_no`, dan `catatan`, serta `setoran.disetujui_pada`.
 
 ---
 
@@ -76,6 +89,13 @@ Aturan bisnis kritis dijaga langsung oleh trigger PostgreSQL sehingga tetap aman
   - `HC008`: Total rupiah pada `setoran` harus selalu sama persis dengan `SUM(subtotal)` pada `setoran_item`.
 - **`jaga_pengepul`** (before insert/update on `jadwal` & `kunjungan`):
   - `HC009`: Pengepul yang ditunjuk harus berstatus `peran = 'pengepul'` dan berada di `wilayah_id` yang sama.
+- **`jaga_kas`** (before insert/update on `kas_gang`):
+  - `HC011`: Sedekah tidak boleh melebihi nilai notanya.
+  - `HC012`: Catatan kas yang sudah masuk tidak bisa diubah.
+  - `HC013`: Kas gang tidak bisa minus.
+- **`jaga_lewat`** (before insert/update on `lewat`):
+  - `HC014`: Rumah hanya bisa dilewati setelah petugas tiba di gangnya.
+  - `HC015`: Rumah yang sudah ditimbang tidak bisa dilewati.
 
 ---
 

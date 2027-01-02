@@ -3,6 +3,8 @@
 **Branch GitHub:** `Update-2-Januari-2027`  
 **Fokus Pembaruan:** Penyempurnaan UI/UX serta kelengkapan fitur untuk role **Warga** dan **Pengepul**.
 
+> Catatan ini menggambarkan keadaan cabang `Update-2-Januari-2027`. Fitur yang waktu itu masih tersimpan di peramban sudah dipindah ke basis data. Lihat [UPDATE_SEMPURNA_2_JANUARI_2027.md](UPDATE_SEMPURNA_2_JANUARI_2027.md).
+
 ---
 
 ## 1. Catatan Status & Batasan Pengembangan Saat Ini

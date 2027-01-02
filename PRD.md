@@ -1,8 +1,8 @@
-# Product Requirements Document (PRD) — ECOVA
+# Product Requirements Document (PRD) ECOVA
 
 ## 1. Ringkasan Produk
 
-**ECOVA** (*PT Ecova Lingkungan Nusantara*) adalah platform operasional penjemputan material daur ulang terjadwal untuk tingkat lingkungan hunian (RT/RW, perumahan, klaster), mitra pengumpul lapangan, hingga pengelola kawasan dan instansi daerah.
+**ECOVA** adalah platform operasional penjemputan material daur ulang terjadwal untuk tingkat lingkungan hunian (RT/RW, perumahan, klaster), mitra pengumpul lapangan, hingga pengelola kawasan dan instansi daerah.
 
 ### Masalah yang Diselesaikan
 1. **Jadwal pengumpul tidak pasti**: Warga sering tidak tahu kapan pengumpul lewat sehingga material terbuang ke tempat sampah biasa.
@@ -19,9 +19,9 @@ Menetapkan **satu hari jemput rutin yang pasti per wilayah**, mencatat kedatanga
 
 | Peran | Tujuan Utama | Fitur Wajib |
 |---|---|---|
-| **Warga / Penghuni** (`warga`) | Mengetahui jadwal pasti, menyiapkan barang, dan menyimpan nota tunai. | - Melihat jadwal jemput berikutnya & status petugas di `Denah` wilayah.<br>- Menandai perkiraan jumlah kantong & jenis barang (atau menandai kosong) sebelum batas waktu.<br>- Melihat daftar tarif per kg yang ditetapkan pengumpul.<br>- Melihat riwayat kehadiran petugas (datang, diganti, atau tidak datang).<br>- Membuka arsip nota digital dan melaporkan selisih jika berat/harga/uang tidak sesuai. |
-| **Mitra Pengumpul** (`pengepul`) | Memaksimalkan muatan per rute tanpa membuang waktu di jalan kosong. | - Melihat daftar rute harian beserta jumlah rumah & estimasi kantong siap jemput.<br>- Menekan tombol **Tiba** saat sampai di lokasi (tercatat otomatis oleh waktu server).<br>- Menimbang beberapa jenis material sekaligus; total rupiah dihitung otomatis.<br>- Mencatat transaksi rumah warga **tanpa akun/HP** berdasarkan nomor rumah.<br>- Mengatur tarif harga per kg dan melaporkan jika berhalangan berangkat.<br>- Melihat rekap muatan & total pembayaran tunai. |
-| **Pengelola Wilayah** (`pengelola`) | Menertibkan jadwal wilayah dan memantau partisipasi serta kepatuhan. | - Menambah wilayah/gang beserta rentang nomor rumah dan kode gabung warga.<br>- Memasang jadwal rutin (hari & jam) serta menunjuk mitra pengumpul tetap.<br>- Menunjuk petugas pengganti jika pengumpul tetap berhalangan.<br>- Membagikan pesan pengingat dan poster QR pendaftaran warga.<br>- Meninjau serta menanggapi laporan selisih nota dari warga.<br>- Mengunduh rekap riwayat penjemputan & tonase. |
+| **Warga / Penghuni** (`warga`) | Mengetahui jadwal pasti, menyiapkan barang, dan menyimpan nota tunai. | - Melihat jadwal jemput berikutnya & status petugas di peta rute.<br>- Menandai perkiraan jumlah kantong & jenis barang (atau menandai kosong) sebelum batas waktu.<br>- Melihat daftar tarif per kg yang ditetapkan pengumpul.<br>- Melihat riwayat kehadiran petugas (datang, diganti, atau tidak datang).<br>- Membuka arsip nota digital, menyetujuinya, atau melaporkan selisih jika berat/harga/uang tidak sesuai.<br>- Meminta bantu angkat, menitipkan barang ke rumah tetangga, dan menyedekahkan sebagian hasil ke kas gang. |
+| **Mitra Pengumpul** (`pengepul`) | Memaksimalkan muatan per rute tanpa membuang waktu di jalan kosong. | - Melihat daftar rute harian beserta jumlah rumah & estimasi kantong siap jemput.<br>- Menekan tombol **Tiba** saat sampai di lokasi (tercatat otomatis oleh waktu server).<br>- Menimbang beberapa jenis material sekaligus; total rupiah dihitung otomatis.<br>- Mencatat transaksi rumah warga **tanpa akun/HP** berdasarkan nomor rumah.<br>- Mengatur tarif harga per kg dan melaporkan jika berhalangan berangkat.<br>- Memastikan datang sebelum berangkat, melewati rumah beserta alasannya, dan membuka navigasi ke gang.<br>- Melihat rekap muatan & total pembayaran tunai. |
+| **Pengelola Wilayah** (`pengelola`) | Menertibkan jadwal wilayah dan memantau partisipasi serta kepatuhan. | - Menambah wilayah/gang beserta rentang nomor rumah dan kode gabung warga.<br>- Memasang jadwal rutin (hari & jam) serta menunjuk mitra pengumpul tetap.<br>- Menunjuk petugas pengganti jika pengumpul tetap berhalangan.<br>- Membagikan pesan pengingat dan poster QR pendaftaran warga.<br>- Meninjau serta menanggapi laporan selisih nota dari warga.<br>- Memantau rute yang sedang berjalan di peta.<br>- Mencatat kas gang dan menulis pengumuman.<br>- Mengunduh rekap riwayat penjemputan & tonase. |
 
 ---
 
@@ -31,10 +31,12 @@ Model monetisasi ECOVA dirancang agar partisipasi warga tetap gratis sementara o
 
 | Paket | Harga | Target Segmen | Cakupan Utama |
 |---|---|---|---|
-| **Warga & Rumah** | `Rp0` (Gratis) | Penghuni rumah tangga | Lihat jadwal mingguan, tandai barang dari rumah, simpan nota & jejak dampak pribadi. |
+| **Warga & Rumah** | `Rp0` (Gratis) | Penghuni rumah tangga | Lihat jadwal mingguan, tandai barang dari rumah, simpan nota & berat barang yang terjual. |
 | **Komunitas & Wilayah** | `Rp0` *(Gratis untuk RT/RW, didukung mitra offtaker)* | Pengelola RT/RW & komunitas hunian | Prioritas rute cerdas & penunjukan pengganti, poster QR wilayah, pencatatan non-HP & unduh tabel. |
 | **Kawasan & Properti** | `Rp690rb / kawasan / bulan` *(Hingga 10 klaster)* | Developer perumahan, apartemen, kawasan komersial | Dashboard pantau lintas klaster, kalkulasi pengurangan emisi CO2e & hemat TPA, verifikasi kedatangan petugas. |
 | **Pemda & Industri** | `Kustom` *(Kontrak tahunan)* | Dinas Lingkungan Hidup & industri daur ulang | Proyeksi pasokan material terpilah mingguan untuk offtaker, agregasi pengurangan emisi & beban TPA, pendampingan penuh. |
+
+Paket Kawasan dan Pemda belum bisa dipakai di aplikasi. Di halaman `/paket`, fitur yang belum dibangun ditandai "Menyusul". Angka pengurangan emisi baru boleh ditampilkan setelah ada rumus dan sumber yang bisa diperiksa.
 
 ---
 
