@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import QRCode from 'qrcode';
 import { Logo } from '@/komponen/dasar/Logo';
 import { TombolCetak } from '@/komponen/rt/TombolCetak';
+import { asalSitus } from '@/lib/alamat';
 import { rupiah } from '@/lib/angka';
 import { pengingatGang } from '@/lib/data/rt';
 import { uuidSah } from '@/lib/data/umum';
@@ -19,8 +19,7 @@ export default async function Poster({ params }: { params: Promise<{ id: string 
   const isi = uuidSah(id) ? await pengingatGang(p, id) : null;
   if (!isi?.gang.hari) notFound();
   const { gang, harga } = isi;
-  const h = await headers();
-  const alamat = `${h.get('x-forwarded-proto') ?? 'http'}://${h.get('host')}/daftar?kode=${gang.kode}`;
+  const alamat = `${await asalSitus()}/daftar?kode=${gang.kode}`;
   const qr = await QRCode.toString(alamat, { type: 'svg', margin: 0, color: { dark: '#12241d', light: '#ffffff00' } });
   return (
     <main className="min-h-dvh bg-latar px-4 py-8 print:bg-white print:p-0">
